@@ -9,7 +9,7 @@ module.exports = {
     /^utm_/,
     /^fbclid$/
   ],
-  skipWaiting: true,
+  skipWaiting: false,
   clientsClaim: true,
   runtimeCaching: [
     {

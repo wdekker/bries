@@ -91,7 +91,9 @@ const translations = {
     pollenAlder: 'Alder',
     pollenMugwort: 'Mugwort',
     pollenRagweed: 'Ragweed',
-    pollenOlive: 'Olive'
+    pollenOlive: 'Olive',
+    updateAvailable: 'A new version of Bries is available.',
+    reload: 'Reload'
   },
   de: {
     clearSky: 'Klarer Himmel',
@@ -181,7 +183,9 @@ const translations = {
     pollenAlder: 'Erle',
     pollenMugwort: 'Beifuß',
     pollenRagweed: 'Ambrosia',
-    pollenOlive: 'Olive'
+    pollenOlive: 'Olive',
+    updateAvailable: 'Eine neue Version von Bries ist verfügbar.',
+    reload: 'Neu laden'
   },
   fr: {
     clearSky: 'Ciel Dégagé',
@@ -271,7 +275,9 @@ const translations = {
     pollenAlder: 'Aulne',
     pollenMugwort: 'Armoise',
     pollenRagweed: 'Ambroisie',
-    pollenOlive: 'Olivier'
+    pollenOlive: 'Olivier',
+    updateAvailable: 'Une nouvelle version de Bries est disponible.',
+    reload: 'Actualiser'
   },
   nl: {
     clearSky: 'Heldere Lucht',
@@ -361,7 +367,9 @@ const translations = {
     pollenAlder: 'Els',
     pollenMugwort: 'Bijvoet',
     pollenRagweed: 'Ambrosia',
-    pollenOlive: 'Olijf'
+    pollenOlive: 'Olijf',
+    updateAvailable: 'Er is een nieuwe versie van Bries beschikbaar.',
+    reload: 'Herladen'
   }
 };
 

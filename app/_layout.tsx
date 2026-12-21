@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { UpdateBanner } from '@/components/UpdateBanner';
 
 
 export default function RootLayout() {
@@ -32,14 +33,8 @@ export default function RootLayout() {
           async 
           src="//gc.zgo.at/count.js" 
         />
-        <script dangerouslySetInnerHTML={{ __html: `
-          if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-              navigator.serviceWorker.register('/sw.js');
-            });
-          }
-        `}} />
       </Head>
+      <UpdateBanner />
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
