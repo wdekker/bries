@@ -6,6 +6,7 @@ export interface WeatherData {
   current_weather: {
     temperature: number;
     windspeed: number;
+    winddirection?: number;
     weathercode: number;
     is_day: number;
     time: string;
@@ -17,6 +18,7 @@ export interface WeatherData {
     weathercode: number[];
     precipitation_probability: number[];
     windspeed_10m: number[];
+    winddirection_10m?: number[];
     relativehumidity_2m: number[];
     uv_index: number[];
     apparent_temperature: number[];
@@ -27,6 +29,7 @@ export interface WeatherData {
     weathercode: number[];
     temperature_2m_max: number[];
     temperature_2m_min: number[];
+    precipitation_probability_max?: number[];
     sunrise: string[];
     sunset: string[];
   };

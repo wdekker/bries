@@ -52,6 +52,45 @@ export function formatWindSpeed(speedKmh: number, unit: WindSpeedUnit): string {
   return `${speedKmh.toFixed(1)} km/h`;
 }
 
+export function formatWindDirection(degrees?: number): string {
+  if (degrees === undefined || degrees === null || Number.isNaN(degrees)) return '';
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const idx = Math.round((((degrees % 360) + 360) % 360) / 45) % 8;
+  return dirs[idx];
+}
+
+export function getWeatherGradient(
+  code?: number,
+  isDay: boolean = true,
+  isDark: boolean = false
+): readonly [string, string, ...string[]] {
+  if (code === undefined) {
+    return isDark ? ['#0f172a', '#1e293b'] : ['#38bdf8', '#0ea5e9'];
+  }
+  // Thunderstorm
+  if (code >= 95 && code <= 99) {
+    return isDark ? ['#0f172a', '#312e81'] : ['#334155', '#4338ca'];
+  }
+  // Rain / Drizzle / Showers
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    return isDark ? ['#0f172a', '#1e3a5f'] : ['#3b82f6', '#1e40af'];
+  }
+  // Snow
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    return isDark ? ['#1e293b', '#334155'] : ['#64748b', '#94a3b8'];
+  }
+  // Overcast / Fog
+  if (code === 3 || code === 45 || code === 48) {
+    return isDark ? ['#0f172a', '#334155'] : ['#475569', '#64748b'];
+  }
+  // Night clear / partly cloudy
+  if (!isDay) {
+    return isDark ? ['#020617', '#1e1b4b'] : ['#0f172a', '#1e3a8a'];
+  }
+  // Clear / Partly cloudy day
+  return isDark ? ['#0c4a6e', '#1e293b'] : ['#38bdf8', '#0284c7'];
+}
+
 export function getMoonPhaseInfo(phase: number): string {
   if (phase <= 0.03 || phase >= 0.97) return i18n.t('newMoon');
   if (phase < 0.22) return i18n.t('waxingCrescent');

@@ -73,7 +73,10 @@ const translations = {
     getStormglassKey: 'Get a free API key at stormglass.io',
     saveCity: 'Save current city',
     removeSavedCity: 'Remove saved city',
-    savedCities: 'Saved Cities'
+    savedCities: 'Saved Cities',
+    feelsLike: 'Feels Like',
+    humidity: 'Humidity',
+    uvIndex: 'UV Index'
   },
   de: {
     clearSky: 'Klarer Himmel',
@@ -145,7 +148,10 @@ const translations = {
     getStormglassKey: 'Kostenlosen API-Schlüssel bei stormglass.io holen',
     saveCity: 'Aktuelle Stadt speichern',
     removeSavedCity: 'Gespeicherte Stadt entfernen',
-    savedCities: 'Gespeicherte Städte'
+    savedCities: 'Gespeicherte Städte',
+    feelsLike: 'Gefühlt',
+    humidity: 'Luftfeuchtigkeit',
+    uvIndex: 'UV-Index'
   },
   fr: {
     clearSky: 'Ciel Dégagé',
@@ -217,7 +223,10 @@ const translations = {
     getStormglassKey: 'Obtenez une clé API gratuite sur stormglass.io',
     saveCity: 'Enregistrer la ville actuelle',
     removeSavedCity: 'Supprimer la ville enregistrée',
-    savedCities: 'Villes enregistrées'
+    savedCities: 'Villes enregistrées',
+    feelsLike: 'Ressenti',
+    humidity: 'Humidité',
+    uvIndex: 'Indice UV'
   },
   nl: {
     clearSky: 'Heldere Lucht',
@@ -289,7 +298,10 @@ const translations = {
     getStormglassKey: 'Haal een gratis API-sleutel op stormglass.io',
     saveCity: 'Huidige stad opslaan',
     removeSavedCity: 'Opgeslagen stad verwijderen',
-    savedCities: 'Opgeslagen steden'
+    savedCities: 'Opgeslagen steden',
+    feelsLike: 'Gevoelstemp.',
+    humidity: 'Luchtvochtigheid',
+    uvIndex: 'UV-index'
   }
 };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, useColorScheme } from 'react-native';
-import { Wind, Moon, Waves } from 'lucide-react-native';
-import { getWeatherInfo, formatWindSpeed, getMoonPhaseInfo, getLunarPhase } from '../utils/weather';
+import { Wind, Moon, Waves, Thermometer, Droplets, Sun } from 'lucide-react-native';
+import { getWeatherInfo, formatWindSpeed, formatWindDirection, getMoonPhaseInfo, getLunarPhase } from '../utils/weather';
 import { useWeatherStore } from '../store/weatherStore';
 import { i18n } from '../utils/i18n';
 
@@ -29,6 +29,17 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
 
   const displayDate = selectedDate || new Date();
   const locale = language || i18n.locale;
+
+  // Locate current hour index in hourly arrays for feels-like, humidity, UV, wind direction
+  const currentPrefix = weatherData.current_weather.time?.substring(0, 13) + ':00';
+  let currentHourIdx = weatherData.hourly?.time?.findIndex(t => t === currentPrefix) ?? -1;
+  if (currentHourIdx === -1) currentHourIdx = 0;
+
+  const feelsLikeVal = weatherData.hourly?.apparent_temperature?.[currentHourIdx];
+  const humidityVal = weatherData.hourly?.relativehumidity_2m?.[currentHourIdx];
+  const uvVal = weatherData.hourly?.uv_index?.[currentHourIdx];
+  const windDirDeg = weatherData.current_weather.winddirection ?? weatherData.hourly?.winddirection_10m?.[currentHourIdx];
+  const windDirStr = formatWindDirection(windDirDeg);
 
   let localTimeStr = null;
   if (weatherData.timezone) {
@@ -100,25 +111,53 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
         <View style={styles.stat}>
           <Wind size={20} color={subTextColor} />
           <Text style={[styles.statValue, { color: textColor }]}>
-            {formatWindSpeed(weatherData.current_weather.windspeed, windUnit)}
+            {formatWindSpeed(weatherData.current_weather.windspeed, windUnit)}{windDirStr ? ` ${windDirStr}` : ''}
           </Text>
-          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('wind')}</Text>
+          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('wind', { locale })}</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={[styles.statValue, { color: textColor, fontSize: 18 }]}>
             {Math.round(weatherData.daily.temperature_2m_max[0])}°
           </Text>
-          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('high')}</Text>
+          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('high', { locale })}</Text>
         </View>
          <View style={styles.statDivider} />
         <View style={styles.stat}>
           <Text style={[styles.statValue, { color: textColor, fontSize: 18 }]}>
             {Math.round(weatherData.daily.temperature_2m_min[0])}°
           </Text>
-          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('low')}</Text>
+          <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('low', { locale })}</Text>
         </View>
       </View>
+
+      {(feelsLikeVal !== undefined || humidityVal !== undefined || uvVal !== undefined) && (
+        <View style={[styles.secondaryStatsRow, { backgroundColor: cardBg }]}>
+          <View style={styles.stat}>
+            <Thermometer size={18} color={subTextColor} />
+            <Text style={[styles.statValue, { color: textColor }]}>
+              {feelsLikeVal !== undefined ? `${Math.round(feelsLikeVal)}°` : '—'}
+            </Text>
+            <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('feelsLike', { locale })}</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.stat}>
+            <Droplets size={18} color={subTextColor} />
+            <Text style={[styles.statValue, { color: textColor }]}>
+              {humidityVal !== undefined ? `${Math.round(humidityVal)}%` : '—'}
+            </Text>
+            <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('humidity', { locale })}</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.stat}>
+            <Sun size={18} color={uvVal !== undefined && uvVal > 5 ? '#fbbf24' : subTextColor} />
+            <Text style={[styles.statValue, { color: uvVal !== undefined && uvVal > 5 ? '#fbbf24' : textColor }]}>
+              {uvVal !== undefined ? `${Math.round(uvVal)}` : '—'}
+            </Text>
+            <Text style={[styles.statLabel, { color: subTextColor }]}>{i18n.t('uvIndex', { locale })}</Text>
+          </View>
+        </View>
+      )}
 
       {showTides && tideData && todaysTides.length > 0 && (
         <View style={[styles.tideContainer, { backgroundColor: cardBg }]}>
@@ -161,6 +200,10 @@ const styles = StyleSheet.create({
   conditionText: { fontSize: 24, fontWeight: '400', marginTop: 10, letterSpacing: 0.5 },
   statsRow: {
     flexDirection: 'row', marginTop: 30, borderRadius: 20, padding: 20,
+    width: '100%', justifyContent: 'space-around',
+  },
+  secondaryStatsRow: {
+    flexDirection: 'row', marginTop: 12, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16,
     width: '100%', justifyContent: 'space-around',
   },
   stat: { alignItems: 'center', minWidth: 60 },

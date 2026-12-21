@@ -1,4 +1,4 @@
-import { getWeatherInfo, generateHourlyItems, parseLocalDate } from '../../utils/weather';
+import { getWeatherInfo, generateHourlyItems, parseLocalDate, formatWindDirection, getWeatherGradient } from '../../utils/weather';
 import { Sun, CloudRain, CloudDrizzle, CloudSnow } from 'lucide-react-native';
 
 const mockHourly = {
@@ -41,6 +41,22 @@ describe('weather utils', () => {
     expect(d.getMonth()).toBe(11);
     expect(d.getDate()).toBe(22);
     expect(d.getHours()).toBe(0);
+  });
+
+  it('formats wind direction degrees to compass points', () => {
+    expect(formatWindDirection(0)).toBe('N');
+    expect(formatWindDirection(90)).toBe('E');
+    expect(formatWindDirection(225)).toBe('SW');
+    expect(formatWindDirection(350)).toBe('N');
+    expect(formatWindDirection(undefined)).toBe('');
+  });
+
+  it('returns distinct adaptive gradients for weather conditions and day/night', () => {
+    const clearDay = getWeatherGradient(0, true, false);
+    const clearNight = getWeatherGradient(0, false, false);
+    const storm = getWeatherGradient(95, true, false);
+    expect(clearDay).not.toEqual(clearNight);
+    expect(storm).not.toEqual(clearDay);
   });
 
   it('injects sunrise and sunset events correctly', () => {

@@ -138,9 +138,9 @@ export function useWeather() {
         endDate.setDate(endDate.getDate() + 13);
         const endStr = endDate.toISOString().split('T')[0];
         
-        url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${startStr}&end_date=${endStr}&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m,apparent_temperature,is_day&timezone=auto${unitParam}`;
+        url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${startStr}&end_date=${endStr}&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,weathercode,windspeed_10m,winddirection_10m,relativehumidity_2m,apparent_temperature,is_day&timezone=auto${unitParam}`;
       } else {
-        url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,weathercode,precipitation_probability,windspeed_10m,relativehumidity_2m,uv_index,apparent_temperature,is_day&timezone=auto&forecast_days=14${unitParam}`;
+        url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&hourly=temperature_2m,weathercode,precipitation_probability,windspeed_10m,winddirection_10m,relativehumidity_2m,uv_index,apparent_temperature,is_day&timezone=auto&forecast_days=14${unitParam}`;
       }
       
       const res = await fetch(url, { cache: 'no-store', signal: controller?.signal });
@@ -158,6 +158,7 @@ export function useWeather() {
         data.current_weather = {
           temperature: data.hourly.temperature_2m[hourIndex],
           windspeed: data.hourly.windspeed_10m[hourIndex],
+          winddirection: data.hourly.winddirection_10m?.[hourIndex],
           weathercode: data.hourly.weathercode[hourIndex],
           is_day: data.hourly.is_day[hourIndex],
           time: data.hourly.time[hourIndex],

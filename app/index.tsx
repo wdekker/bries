@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { useWeather } from '../hooks/useWeather';
 import { i18n } from '../utils/i18n';
+import { getWeatherGradient } from '../utils/weather';
 
 import { HeaderSearch } from '../components/HeaderSearch';
 import { CurrentWeather } from '../components/CurrentWeather';
@@ -53,7 +54,11 @@ export default function HomeScreen() {
     setSelectedDate,
   } = useWeather();
 
-  const gradientColors = (isDark ? ['#0f172a', '#1e293b'] : ['#38bdf8', '#0ea5e9']) as readonly [string, string, ...string[]];
+  const gradientColors = getWeatherGradient(
+    weatherData?.current_weather?.weathercode,
+    weatherData ? weatherData.current_weather.is_day === 1 : true,
+    isDark
+  );
 
   const textColor = isDark ? '#f8fafc' : '#ffffff';
 
