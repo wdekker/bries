@@ -12,11 +12,13 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      eslint:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
     ignore:
-      # Wait for typescript-eslint support before major TS 7 / ESLint 10 jumps
+      # Wait for typescript-eslint support before major TS 7 jump
       - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
