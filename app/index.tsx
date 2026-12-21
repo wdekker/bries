@@ -102,38 +102,39 @@ export default function HomeScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={textColor} colors={[textColor]} />
         }
       >
-        <HeaderSearch 
-          isDark={isDark}
-          isSearchExpanded={isSearchExpanded}
-          setIsSearchExpanded={setIsSearchExpanded}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          searchResults={searchResults}
-          setSearchResults={setSearchResults}
-          handleSelectCity={handleSelectCity}
-          handleCurrentLocation={handleCurrentLocation}
-          handleRefresh={onRefresh}
-          isRefreshing={refreshing}
-          setShowSettings={setShowSettings}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
-          language={language}
-        />
+        <View style={styles.contentWrapper}>
+          <HeaderSearch 
+            isDark={isDark}
+            isSearchExpanded={isSearchExpanded}
+            setIsSearchExpanded={setIsSearchExpanded}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            searchResults={searchResults}
+            setSearchResults={setSearchResults}
+            handleSelectCity={handleSelectCity}
+            handleCurrentLocation={handleCurrentLocation}
+            handleRefresh={onRefresh}
+            isRefreshing={refreshing}
+            setShowSettings={setShowSettings}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            language={language}
+          />
 
-        <CurrentWeather />
-        <HourlyForecast />
-        <Suspense
-          fallback={
-            <View style={styles.skeletonContainer}>
-              {[0, 1, 2, 3].map(idx => (
-                <View key={idx} style={[styles.skeletonRow, { backgroundColor: isDark ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.15)' }]} />
-              ))}
-            </View>
-          }
-        >
-          <DailyForecast />
-        </Suspense>
-
+          <CurrentWeather />
+          <HourlyForecast />
+          <Suspense
+            fallback={
+              <View style={styles.skeletonContainer}>
+                {[0, 1, 2, 3].map(idx => (
+                  <View key={idx} style={[styles.skeletonRow, { backgroundColor: isDark ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.15)' }]} />
+                ))}
+              </View>
+            }
+          >
+            <DailyForecast />
+          </Suspense>
+        </View>
       </ScrollView>
     </LinearGradient>
   );
@@ -146,6 +147,11 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingBottom: 40,
     paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  contentWrapper: {
+    width: '100%',
+    maxWidth: 720,
   },
   skeletonContainer: {
     width: '100%',

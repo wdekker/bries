@@ -52,6 +52,29 @@ export const HeaderSearch = React.memo(function HeaderSearch({
     }
   }, [isRefreshing, spinValue]);
 
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInputFocused = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === '/' && !isInputFocused && !isSearchExpanded) {
+        e.preventDefault();
+        setIsSearchExpanded(true);
+      } else if (e.key === 'Escape') {
+        if (isSearchExpanded) {
+          setIsSearchExpanded(false);
+          setSearchQuery('');
+          setSearchResults([]);
+        }
+        if (showDatePicker) {
+          setShowDatePicker(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSearchExpanded, showDatePicker, setIsSearchExpanded, setSearchQuery, setSearchResults]);
+
   const spin = spinValue.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg']
@@ -69,6 +92,12 @@ export const HeaderSearch = React.memo(function HeaderSearch({
               placeholderTextColor={subTextColor}
               value={searchQuery}
               onChangeText={setSearchQuery}
+              onSubmitEditing={() => {
+                if (searchResults.length > 0) {
+                  handleSelectCity(searchResults[0]);
+                }
+              }}
+              returnKeyType="search"
               autoFocus
             />
             <TouchableOpacity

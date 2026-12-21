@@ -252,7 +252,8 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   modalContent: {
-    width: '100%', 
+    width: '100%',
+    maxWidth: 560,
     maxHeight: '85%',
     borderTopLeftRadius: 24, 
     borderTopRightRadius: 24, 

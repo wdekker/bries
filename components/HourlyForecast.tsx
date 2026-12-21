@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
-import { Sunrise, Sunset, Wind, ChevronDown, ChevronUp, Droplets, Umbrella, Thermometer, Sun, Waves } from 'lucide-react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useColorScheme, Platform } from 'react-native';
+import { Sunrise, Sunset, Wind, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Droplets, Umbrella, Thermometer, Sun, Waves } from 'lucide-react-native';
 import { formatWindSpeed, generateHourlyItems } from '../utils/weather';
 import { useWeatherStore } from '../store/weatherStore';
 import { i18n } from '../utils/i18n';
@@ -8,14 +8,44 @@ import { i18n } from '../utils/i18n';
 export function HourlyScrollList({ items }: { items: any[] }) {
   const isDark = useColorScheme() === 'dark';
   const windUnit = useWeatherStore(state => state.windUnit);
+  const language = useWeatherStore(state => state.language);
   const [showDetails, setShowDetails] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollXRef = useRef(0);
   const textColor = isDark ? '#f8fafc' : '#ffffff';
   const subTextColor = isDark ? '#cbd5e1' : '#e0f2fe';
   const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255, 0.2)';
+  const locale = language || i18n.locale;
+
+  const scrollBy = (delta: number) => {
+    const nextX = Math.max(0, scrollXRef.current + delta);
+    scrollXRef.current = nextX;
+    scrollRef.current?.scrollTo({ x: nextX, animated: true });
+  };
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hourlyScroll}>
+      <View style={styles.scrollRowWrapper}>
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Scroll hourly forecast left"
+            onPress={() => scrollBy(-260)}
+            style={[styles.scrollArrowBtn, { backgroundColor: cardBg }]}
+          >
+            <ChevronLeft size={18} color={textColor} />
+          </TouchableOpacity>
+        )}
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.hourlyScroll}
+          onScroll={(e) => {
+            scrollXRef.current = e.nativeEvent.contentOffset.x;
+          }}
+          scrollEventThrottle={16}
+        >
         {items.map((item: any, index: number) => {
           if (item.type === 'hour') {
             const Icon = item.icon;
@@ -78,6 +108,17 @@ export function HourlyScrollList({ items }: { items: any[] }) {
           }
         })}
       </ScrollView>
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Scroll hourly forecast right"
+            onPress={() => scrollBy(260)}
+            style={[styles.scrollArrowBtn, { backgroundColor: cardBg }]}
+          >
+            <ChevronRight size={18} color={textColor} />
+          </TouchableOpacity>
+        )}
+      </View>
 
       <TouchableOpacity 
         onPress={() => setShowDetails(!showDetails)}
@@ -86,7 +127,7 @@ export function HourlyScrollList({ items }: { items: any[] }) {
       >
         {showDetails ? <ChevronUp size={16} color={subTextColor} /> : <ChevronDown size={16} color={subTextColor} />}
         <Text style={{ color: subTextColor, fontSize: 13, fontWeight: '500', marginLeft: 4 }}>
-          {showDetails ? i18n.t('hideDetails') : i18n.t('moreDetails')}
+          {showDetails ? i18n.t('hideDetails', { locale }) : i18n.t('moreDetails', { locale })}
         </Text>
       </TouchableOpacity>
     </View>
@@ -98,6 +139,7 @@ export const HourlyForecast = React.memo(function HourlyForecast() {
   const weatherData = useWeatherStore(state => state.weatherData);
   const showSunEvents = useWeatherStore(state => state.showSunEvents);
   const tideData = useWeatherStore(state => state.tideData);
+  const language = useWeatherStore(state => state.language);
 
   if (!weatherData) return null;
 
@@ -122,7 +164,7 @@ export const HourlyForecast = React.memo(function HourlyForecast() {
 
   return (
     <View style={styles.hourlyContainer}>
-      <Text style={[styles.hourlyTitle, { color: textColor }]}>{i18n.t('today')}</Text>
+      <Text style={[styles.hourlyTitle, { color: textColor }]}>{i18n.t('today', { locale: language || i18n.locale })}</Text>
       <HourlyScrollList items={items} />
     </View>
   );
@@ -132,7 +174,15 @@ const styles = StyleSheet.create({
   hourlyContainer: { width: '100%', marginBottom: 30 },
   hourlyTitle: { fontSize: 20, fontWeight: '600', marginBottom: 15 },
   forecastTitle: { fontSize: 20, fontWeight: '600', marginBottom: 15 },
-  hourlyScroll: { flexDirection: 'row' },
+  hourlyScroll: { flexDirection: 'row', flex: 1 },
+  scrollRowWrapper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  scrollArrowBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   hourlyItem: { 
     alignItems: 'center', 
     paddingVertical: 15, 
