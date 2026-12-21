@@ -1,6 +1,5 @@
-import { getLocales } from 'expo-localization';
 import { I18n } from 'i18n-js';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage } from './storage';
 
 const translations = {
   en: {
@@ -26,7 +25,7 @@ const translations = {
     wind: 'Wind',
     high: 'High',
     low: 'Low',
-    todaysTides: 'Today\'s Tides',
+    todaysTides: "Today's Tides",
     station: 'Station',
     retrieved: 'Retrieved',
     loading: 'Loading...',
@@ -44,7 +43,8 @@ const translations = {
     moonPhase: 'Moon Phase',
     tideEvents: 'Tide Events',
     aboutBries: 'About Bries',
-    aboutText: 'Bries was created to provide a free, privacy-first, ad-free, and open-source alternative to current weather apps. It relies primarily on the Open-Meteo API, requiring no personal data tracking. Optional tide information requires a free, user-provided Stormglass API key.',
+    aboutText:
+      'Bries was created to provide a free, privacy-first, ad-free, and open-source alternative to current weather apps. It relies primarily on the Open-Meteo API, requiring no personal data tracking. Optional tide information requires a free, user-provided Stormglass API key.',
     viewSource: 'View Source on GitHub',
     contactDeveloper: 'Contact Developer',
     appInstallation: 'App Installation',
@@ -93,7 +93,7 @@ const translations = {
     pollenRagweed: 'Ragweed',
     pollenOlive: 'Olive',
     updateAvailable: 'A new version of Bries is available.',
-    reload: 'Reload'
+    reload: 'Reload',
   },
   de: {
     clearSky: 'Klarer Himmel',
@@ -136,7 +136,8 @@ const translations = {
     moonPhase: 'Mondphase',
     tideEvents: 'Gezeiten',
     aboutBries: 'Über Bries',
-    aboutText: 'Bries wurde entwickelt, um eine kostenlose, datenschutzfreundliche, werbefreie und Open-Source-Alternative zu aktuellen Wetter-Apps zu bieten. Es verwendet hauptsächlich die Open-Meteo-API und erfordert kein Tracking persönlicher Daten. Für optionale Gezeiteninformationen ist ein kostenloser, vom Benutzer bereitgestellter Stormglass-API-Schlüssel erforderlich.',
+    aboutText:
+      'Bries wurde entwickelt, um eine kostenlose, datenschutzfreundliche, werbefreie und Open-Source-Alternative zu aktuellen Wetter-Apps zu bieten. Es verwendet hauptsächlich die Open-Meteo-API und erfordert kein Tracking persönlicher Daten. Für optionale Gezeiteninformationen ist ein kostenloser, vom Benutzer bereitgestellter Stormglass-API-Schlüssel erforderlich.',
     viewSource: 'Quellcode auf GitHub',
     contactDeveloper: 'Entwickler kontaktieren',
     appInstallation: 'App-Installation',
@@ -185,7 +186,7 @@ const translations = {
     pollenRagweed: 'Ambrosia',
     pollenOlive: 'Olive',
     updateAvailable: 'Eine neue Version von Bries ist verfügbar.',
-    reload: 'Neu laden'
+    reload: 'Neu laden',
   },
   fr: {
     clearSky: 'Ciel Dégagé',
@@ -197,7 +198,7 @@ const translations = {
     snow: 'Neige',
     thunderstorm: 'Orage',
     clear: 'Dégagé',
-    today: 'Aujourd\'hui',
+    today: "Aujourd'hui",
     now: 'Maintenant',
     sunrise: 'Lever du Soleil',
     sunset: 'Coucher du Soleil',
@@ -228,10 +229,11 @@ const translations = {
     moonPhase: 'Phase de la Lune',
     tideEvents: 'Marées',
     aboutBries: 'À propos de Bries',
-    aboutText: 'Bries a été créé pour fournir une alternative gratuite, respectueuse de la vie privée, sans publicité et open-source aux applications météorologiques actuelles. Il s\'appuie principalement sur l\'API Open-Meteo, ne nécessitant aucun suivi des données personnelles. Les informations optionnelles sur les marées nécessitent une clé API Stormglass gratuite fournie par l\'utilisateur.',
+    aboutText:
+      "Bries a été créé pour fournir une alternative gratuite, respectueuse de la vie privée, sans publicité et open-source aux applications météorologiques actuelles. Il s'appuie principalement sur l'API Open-Meteo, ne nécessitant aucun suivi des données personnelles. Les informations optionnelles sur les marées nécessitent une clé API Stormglass gratuite fournie par l'utilisateur.",
     viewSource: 'Voir le code source sur GitHub',
     contactDeveloper: 'Contacter le développeur',
-    appInstallation: 'Installation de l\'application',
+    appInstallation: "Installation de l'application",
     installBries: 'Installer Bries',
     dailyForecast: 'Prévisions Quotidiennes',
     language: 'Langue',
@@ -277,7 +279,7 @@ const translations = {
     pollenRagweed: 'Ambroisie',
     pollenOlive: 'Olivier',
     updateAvailable: 'Une nouvelle version de Bries est disponible.',
-    reload: 'Actualiser'
+    reload: 'Actualiser',
   },
   nl: {
     clearSky: 'Heldere Lucht',
@@ -320,7 +322,8 @@ const translations = {
     moonPhase: 'Maanfase',
     tideEvents: 'Getijden',
     aboutBries: 'Over Bries',
-    aboutText: 'Bries is gemaakt om een gratis, privacyvriendelijk, advertentievrij en open-source alternatief te bieden voor huidige weer-apps. Het maakt voornamelijk gebruik van de Open-Meteo API en vereist geen tracking van persoonlijke gegevens. Voor optionele getijdeninformatie is een gratis, door de gebruiker opgegeven Stormglass API-sleutel vereist.',
+    aboutText:
+      'Bries is gemaakt om een gratis, privacyvriendelijk, advertentievrij en open-source alternatief te bieden voor huidige weer-apps. Het maakt voornamelijk gebruik van de Open-Meteo API en vereist geen tracking van persoonlijke gegevens. Voor optionele getijdeninformatie is een gratis, door de gebruiker opgegeven Stormglass API-sleutel vereist.',
     viewSource: 'Bekijk broncode op GitHub',
     contactDeveloper: 'Contacteer Ontwikkelaar',
     appInstallation: 'App Installatie',
@@ -369,8 +372,8 @@ const translations = {
     pollenRagweed: 'Ambrosia',
     pollenOlive: 'Olijf',
     updateAvailable: 'Er is een nieuwe versie van Bries beschikbaar.',
-    reload: 'Herladen'
-  }
+    reload: 'Herladen',
+  },
 };
 
 export const i18n = new I18n(translations);
@@ -381,31 +384,27 @@ export const LANGUAGE_KEY = '@app_language';
 const SUPPORTED_LANGUAGES = ['en', 'de', 'fr', 'nl'];
 
 export const getSystemLocale = (): string => {
-  const deviceLanguage = getLocales()[0]?.languageCode || 'en';
-  return SUPPORTED_LANGUAGES.includes(deviceLanguage) ? deviceLanguage : 'en';
+  const raw = typeof navigator !== 'undefined' ? navigator.language || navigator.languages?.[0] || 'en' : 'en';
+  const lang = raw.split('-')[0].toLowerCase();
+  return SUPPORTED_LANGUAGES.includes(lang) ? lang : 'en';
 };
 
-export const initI18n = async (): Promise<string> => {
-  try {
-    const savedLang = await AsyncStorage.getItem(LANGUAGE_KEY);
-    if (savedLang && savedLang !== 'system' && SUPPORTED_LANGUAGES.includes(savedLang)) {
-      i18n.locale = savedLang;
-      return savedLang;
-    }
-    i18n.locale = getSystemLocale();
-    return 'system';
-  } catch {
-    i18n.locale = getSystemLocale();
-    return 'system';
+export const initI18n = (): string => {
+  const savedLang = storage.getItem(LANGUAGE_KEY);
+  if (savedLang && savedLang !== 'system' && SUPPORTED_LANGUAGES.includes(savedLang)) {
+    i18n.locale = savedLang;
+    return savedLang;
   }
+  i18n.locale = getSystemLocale();
+  return 'system';
 };
 
-export const setLanguage = async (lang: string) => {
+export const setLanguage = (lang: string): void => {
   if (lang === 'system') {
     i18n.locale = getSystemLocale();
-    await AsyncStorage.setItem(LANGUAGE_KEY, 'system');
+    storage.setItem(LANGUAGE_KEY, 'system');
     return;
   }
   i18n.locale = lang;
-  await AsyncStorage.setItem(LANGUAGE_KEY, lang);
+  storage.setItem(LANGUAGE_KEY, lang);
 };

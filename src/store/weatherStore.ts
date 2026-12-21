@@ -1,5 +1,14 @@
 import { create } from 'zustand';
-import { WeatherData, LocationState, SavedCity, TemperatureUnit, WindSpeedUnit, TideData, AirQualityData } from '../types/weather';
+import type {
+  WeatherData,
+  LocationState,
+  SavedCity,
+  GeocodingResult,
+  TemperatureUnit,
+  WindSpeedUnit,
+  TideData,
+  AirQualityData,
+} from '../types/weather';
 import { i18n } from '../utils/i18n';
 
 interface WeatherState {
@@ -14,10 +23,10 @@ interface WeatherState {
   language: string;
   languagePreference: string;
   selectedDate: Date | null;
-  
+
   isSearchExpanded: boolean;
   searchQuery: string;
-  searchResults: any[];
+  searchResults: GeocodingResult[];
   savedCities: SavedCity[];
 
   unit: TemperatureUnit;
@@ -38,14 +47,16 @@ interface WeatherState {
   setRefreshing: (refreshing: boolean) => void;
   setCityName: (name: string) => void;
   setLastFetchedTime: (time: Date | null) => void;
-  setLocationState: (state: LocationState | null | ((prev: LocationState | null) => LocationState | null)) => void;
+  setLocationState: (
+    state: LocationState | null | ((prev: LocationState | null) => LocationState | null)
+  ) => void;
   setLanguage: (lang: string) => void;
   setLanguagePreference: (pref: string) => void;
   setSelectedDate: (date: Date | null) => void;
 
   setIsSearchExpanded: (expanded: boolean) => void;
   setSearchQuery: (query: string) => void;
-  setSearchResults: (results: any[]) => void;
+  setSearchResults: (results: GeocodingResult[]) => void;
   setSavedCities: (cities: SavedCity[]) => void;
 
   setUnit: (unit: TemperatureUnit) => void;
@@ -60,7 +71,7 @@ interface WeatherState {
   setShowSettings: (show: boolean) => void;
 }
 
-export const useWeatherStore = create<WeatherState>((set, get) => ({
+export const useWeatherStore = create<WeatherState>((set) => ({
   weatherData: null,
   loading: true,
   error: null,
@@ -89,16 +100,17 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   airQualityData: null,
   showSettings: false,
 
-  setWeatherData: (data) => set({ weatherData: data }),
+  setWeatherData: (weatherData) => set({ weatherData }),
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
   setIsOffline: (isOffline) => set({ isOffline }),
   setRefreshing: (refreshing) => set({ refreshing }),
   setCityName: (cityName) => set({ cityName }),
   setLastFetchedTime: (lastFetchedTime) => set({ lastFetchedTime }),
-  setLocationState: (updater) => set((state) => ({
-    locationState: typeof updater === 'function' ? updater(state.locationState) : updater
-  })),
+  setLocationState: (updater) =>
+    set((state) => ({
+      locationState: typeof updater === 'function' ? updater(state.locationState) : updater,
+    })),
   setLanguage: (language) => set({ language }),
   setLanguagePreference: (languagePreference) => set({ languagePreference }),
   setSelectedDate: (selectedDate) => set({ selectedDate }),

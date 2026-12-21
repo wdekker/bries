@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Platform } from 'react-native';
 
 export function useServiceWorkerUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -7,7 +6,6 @@ export function useServiceWorkerUpdate() {
 
   useEffect(() => {
     if (
-      Platform.OS !== 'web' ||
       typeof window === 'undefined' ||
       typeof navigator === 'undefined' ||
       !('serviceWorker' in navigator)

@@ -48,6 +48,15 @@ export interface SavedCity {
   lon: number;
 }
 
+export interface GeocodingResult {
+  id?: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  admin1?: string;
+  country?: string;
+}
+
 export type TemperatureUnit = 'C' | 'F';
 
 export type WindSpeedUnit = 'km/h' | 'mph' | 'm/s' | 'Knots' | 'Beaufort';

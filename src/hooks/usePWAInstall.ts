@@ -1,41 +1,38 @@
 import { useState, useEffect } from 'react';
-import { Platform } from 'react-native';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 export function usePWAInstall() {
   const [isInstallable, setIsInstallable] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
+    if (typeof window === 'undefined') return;
 
-    const checkStandalone = () => {
-      const isStandalone = 
-        window.matchMedia('(display-mode: standalone)').matches || 
-        (window.navigator as any).standalone === true || 
-        document.referrer.includes('android-app://');
-      
-      setIsInstalled(isStandalone);
-      return isStandalone;
-    };
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+      document.referrer.includes('android-app://');
 
-    const isStandalone = checkStandalone();
+    setIsInstalled(isStandalone);
 
     const ua = window.navigator.userAgent;
-    const isIPad = !!ua.match(/iPad/i);
-    const isIPhone = !!ua.match(/iPhone/i);
-    const isIOSMobile = isIPad || isIPhone;
-    const isSafari = isIOSMobile && !!ua.match(/WebKit/i) && !ua.match(/CriOS/i);
-    
+    const isIOSMobile = /iPad|iPhone/i.test(ua);
+    const isSafari = isIOSMobile && /WebKit/i.test(ua) && !/CriOS/i.test(ua);
+
     if (isSafari && !isStandalone) {
       setIsIOS(true);
       setIsInstallable(true);
     }
 
-    const handleBeforeInstallPrompt = (e: any) => {
+    const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
       setIsInstallable(true);
     };
 
@@ -55,12 +52,14 @@ export function usePWAInstall() {
 
   const promptInstall = async () => {
     if (isIOS) {
-      alert("To install Bries on your iPhone/iPad:\n\n1. Tap the 'Share' icon at the bottom of Safari.\n2. Scroll down and select 'Add to Home Screen'.");
+      window.alert(
+        "To install Bries on your iPhone/iPad:\n\n1. Tap the 'Share' icon at the bottom of Safari.\n2. Scroll down and select 'Add to Home Screen'."
+      );
       return;
     }
 
     if (deferredPrompt) {
-      deferredPrompt.prompt();
+      await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         setIsInstallable(false);
