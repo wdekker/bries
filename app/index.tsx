@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { StyleSheet, Text, ScrollView, useColorScheme, Platform, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, useColorScheme, Platform, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useWeather } from '../hooks/useWeather';
@@ -7,10 +7,10 @@ import { i18n } from '../utils/i18n';
 
 import { HeaderSearch } from '../components/HeaderSearch';
 import { CurrentWeather } from '../components/CurrentWeather';
+import { HourlyForecast } from '../components/HourlyForecast';
 import { OfflineBanner } from '../components/OfflineBanner';
 
 const SettingsModal = React.lazy(() => import('../components/SettingsModal').then(m => ({ default: m.SettingsModal })));
-const HourlyForecast = React.lazy(() => import('../components/HourlyForecast').then(m => ({ default: m.HourlyForecast })));
 const DailyForecast = React.lazy(() => import('../components/DailyForecast').then(m => ({ default: m.DailyForecast })));
 
 export default function HomeScreen() {
@@ -121,8 +121,16 @@ export default function HomeScreen() {
         />
 
         <CurrentWeather />
-        <Suspense fallback={null}>
-          <HourlyForecast />
+        <HourlyForecast />
+        <Suspense
+          fallback={
+            <View style={styles.skeletonContainer}>
+              {[0, 1, 2, 3].map(idx => (
+                <View key={idx} style={[styles.skeletonRow, { backgroundColor: isDark ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.15)' }]} />
+              ))}
+            </View>
+          }
+        >
           <DailyForecast />
         </Suspense>
 
@@ -138,5 +146,14 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingBottom: 40,
     paddingHorizontal: 20,
+  },
+  skeletonContainer: {
+    width: '100%',
+    gap: 10,
+  },
+  skeletonRow: {
+    height: 58,
+    borderRadius: 16,
+    width: '100%',
   },
 });

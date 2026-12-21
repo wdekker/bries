@@ -3,20 +3,15 @@
   "name": "Bries Weather",
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "/icon-192.png",
       "type": "image/png",
-      "sizes": "1024x1024"
+      "sizes": "192x192"
     },
     {
-      "src": "/icon.png",
+      "src": "/icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "192x192"
     }
   ],
   "start_url": "/",

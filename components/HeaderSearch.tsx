@@ -71,27 +71,62 @@ export const HeaderSearch = React.memo(function HeaderSearch({
               onChangeText={setSearchQuery}
               autoFocus
             />
-            <TouchableOpacity onPress={() => { setIsSearchExpanded(false); setSearchQuery(''); setSearchResults([]); }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('cancel', { locale: language })}
+              onPress={() => { setIsSearchExpanded(false); setSearchQuery(''); setSearchResults([]); }}
+            >
               <X size={20} color={subTextColor} />
             </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.headerActions}>
-            <TouchableOpacity testID="search-button" onPress={() => setIsSearchExpanded(true)} style={[styles.iconBtn, { backgroundColor: cardBg }]}>
+            <TouchableOpacity
+              testID="search-button"
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('searchCity', { locale: language })}
+              onPress={() => setIsSearchExpanded(true)}
+              style={[styles.iconBtn, { backgroundColor: cardBg }]}
+            >
               <Search size={22} color={textColor} />
             </TouchableOpacity>
-            <TouchableOpacity testID="location-button" onPress={handleCurrentLocation} style={[styles.iconBtn, { backgroundColor: cardBg }]}>
+            <TouchableOpacity
+              testID="location-button"
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('currentLocation', { locale: language })}
+              onPress={handleCurrentLocation}
+              style={[styles.iconBtn, { backgroundColor: cardBg }]}
+            >
               <MapPin size={22} color={textColor} />
             </TouchableOpacity>
-            <TouchableOpacity testID="refresh-button" onPress={handleRefresh} style={[styles.iconBtn, { backgroundColor: cardBg }]} disabled={isRefreshing}>
+            <TouchableOpacity
+              testID="refresh-button"
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('retry', { locale: language })}
+              onPress={handleRefresh}
+              style={[styles.iconBtn, { backgroundColor: cardBg }]}
+              disabled={isRefreshing}
+            >
               <Animated.View style={{ transform: [{ rotate: spin }] }}>
                 <RefreshCcw size={22} color={textColor} />
               </Animated.View>
             </TouchableOpacity>
-            <TouchableOpacity testID="calendar-button" onPress={() => setShowDatePicker(true)} style={[styles.iconBtn, { backgroundColor: cardBg }]}>
+            <TouchableOpacity
+              testID="calendar-button"
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('selectDate', { locale: language })}
+              onPress={() => setShowDatePicker(true)}
+              style={[styles.iconBtn, { backgroundColor: cardBg }]}
+            >
               <Calendar size={22} color={textColor} />
             </TouchableOpacity>
-            <TouchableOpacity testID="settings-button" onPress={() => setShowSettings(true)} style={[styles.iconBtn, { backgroundColor: cardBg }]}>
+            <TouchableOpacity
+              testID="settings-button"
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('settings', { locale: language })}
+              onPress={() => setShowSettings(true)}
+              style={[styles.iconBtn, { backgroundColor: cardBg }]}
+            >
               <SettingsIcon size={22} color={textColor} />
             </TouchableOpacity>
           </View>
@@ -105,7 +140,11 @@ export const HeaderSearch = React.memo(function HeaderSearch({
             <Text style={{ color: textColor, fontWeight: '600', marginRight: 10 }}>
               {selectedDate.toLocaleDateString(undefined, { dateStyle: 'medium' })}
             </Text>
-            <TouchableOpacity onPress={() => setSelectedDate(null)}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('returnToLive', { locale: language })}
+              onPress={() => setSelectedDate(null)}
+            >
               <X size={16} color={textColor} />
             </TouchableOpacity>
           </View>

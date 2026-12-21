@@ -16,9 +16,11 @@ jobs:
       with:
         node-version: '22'
         cache: 'npm'
-    - run: npm install --legacy-peer-deps
+    - run: npm ci --legacy-peer-deps
     - name: Run Linter
       run: npm run lint
+    - name: Type Check
+      run: npx tsc --noEmit
     - name: Run Tests
       run: npm test
     - name: Install Playwright Browsers

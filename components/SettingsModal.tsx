@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, Linking, Switch, Platform, TextInput, ScrollView, useColorScheme } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, Pressable, StyleSheet, Linking, Switch, Platform, TextInput, ScrollView, useColorScheme } from 'react-native';
 import { X, Download, Sunrise, Moon, Waves, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { TemperatureUnit, WindSpeedUnit } from '../types/weather';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -39,12 +39,16 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={true}>
-      <View style={styles.modalOverlay}>
-        <View style={[styles.modalContent, { backgroundColor: isDark ? '#1e293b' : '#ffffff' }]}>
+    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <Pressable style={[styles.modalContent, { backgroundColor: isDark ? '#1e293b' : '#ffffff' }]} onPress={e => e.stopPropagation()}>
           <View style={styles.modalHeader}>
             <Text style={[styles.modalTitle, { color: isDark ? '#ffffff' : '#000000' }]}>{i18n.t('settings', { locale: language })}</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('cancel', { locale: language })}
+              onPress={onClose}
+            >
               <X size={24} color={isDark ? '#cbd5e1' : '#64748b'} />
             </TouchableOpacity>
           </View>
@@ -234,8 +238,8 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
             </TouchableOpacity>
           </View>
           </ScrollView>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 });
