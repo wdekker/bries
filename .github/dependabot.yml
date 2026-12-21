@@ -29,6 +29,12 @@ updates:
       - dependency-name: "expo-*"
       - dependency-name: "jest-expo"
       - dependency-name: "eslint-config-expo"
+      # TypeScript 7 drops JS ts.sys API required by Expo 55 CLI & typescript-eslint
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # RNTL v14 has breaking async render API & requires test-renderer
+      - dependency-name: "@testing-library/react-native"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
