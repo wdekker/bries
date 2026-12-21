@@ -50,7 +50,7 @@ export function formatWindSpeed(speedKmh: number, unit: WindSpeedUnit): string {
     return `${(speedKmh * 0.539957).toFixed(1)} kn`;
   }
   if (unit === 'Beaufort') {
-    let bft = 0;
+    let bft: number;
     if (speedKmh < 1) bft = 0;
     else if (speedKmh < 6) bft = 1;
     else if (speedKmh < 12) bft = 2;

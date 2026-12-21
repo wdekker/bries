@@ -5,30 +5,29 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+function detectStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+      document.referrer.includes('android-app://')
+  );
+}
+
+function detectIOSSafari(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ua = window.navigator.userAgent;
+  return /iPad|iPhone/i.test(ua) && /WebKit/i.test(ua) && !/CriOS/i.test(ua);
+}
+
 export function usePWAInstall() {
-  const [isInstallable, setIsInstallable] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(detectStandalone);
+  const [isIOS] = useState(() => detectIOSSafari() && !detectStandalone());
+  const [isInstallable, setIsInstallable] = useState(() => detectIOSSafari() && !detectStandalone());
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    const isStandalone =
-      window.matchMedia?.('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
-      document.referrer.includes('android-app://');
-
-    setIsInstalled(isStandalone);
-
-    const ua = window.navigator.userAgent;
-    const isIOSMobile = /iPad|iPhone/i.test(ua);
-    const isSafari = isIOSMobile && /WebKit/i.test(ua) && !/CriOS/i.test(ua);
-
-    if (isSafari && !isStandalone) {
-      setIsIOS(true);
-      setIsInstallable(true);
-    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
