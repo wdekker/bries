@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, Pressable, StyleSheet, Linking, Switch, Platform, TextInput, ScrollView, useColorScheme } from 'react-native';
-import { X, Download, Sunrise, Moon, Waves, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { X, Download, Sunrise, Moon, Waves, Leaf, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { TemperatureUnit, WindSpeedUnit } from '../types/weather';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { i18n } from '../utils/i18n';
@@ -14,17 +14,19 @@ interface SettingsModalProps {
   onToggleSunEvents: (value: boolean) => void;
   onToggleMoonPhase: (value: boolean) => void;
   onToggleTides: (value: boolean) => void;
+  onToggleAirQuality: (value: boolean) => void;
   onChangeApiKey: (value: string) => void;
   onChangeLanguage: (lang: string) => void;
 }
 
-export const SettingsModal = React.memo(function SettingsModal({ visible, onClose, onToggleUnit, onToggleWindUnit, onToggleSunEvents, onToggleMoonPhase, onToggleTides, onChangeApiKey, onChangeLanguage }: SettingsModalProps) {
+export const SettingsModal = React.memo(function SettingsModal({ visible, onClose, onToggleUnit, onToggleWindUnit, onToggleSunEvents, onToggleMoonPhase, onToggleTides, onToggleAirQuality, onChangeApiKey, onChangeLanguage }: SettingsModalProps) {
   const isDark = useColorScheme() === 'dark';
   const unit = useWeatherStore(state => state.unit);
   const windUnit = useWeatherStore(state => state.windUnit);
   const showSunEvents = useWeatherStore(state => state.showSunEvents);
   const showMoonPhase = useWeatherStore(state => state.showMoonPhase);
   const showTides = useWeatherStore(state => state.showTides);
+  const showAirQuality = useWeatherStore(state => state.showAirQuality);
   const stormglassApiKey = useWeatherStore(state => state.stormglassApiKey);
   const language = useWeatherStore(state => state.language);
   
@@ -191,6 +193,20 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
                 ios_backgroundColor={isDark ? '#334155' : '#cbd5e1'}
               />
             </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Leaf size={20} color="#4ade80" style={{ marginRight: 8 }} />
+                <Text style={{ color: isDark ? '#ffffff' : '#000000', fontSize: 15, fontWeight: '500' }}>{i18n.t('airQualityAndPollen', { locale: language })}</Text>
+              </View>
+              <Switch
+                value={showAirQuality}
+                onValueChange={onToggleAirQuality}
+                trackColor={{ false: isDark ? '#334155' : '#cbd5e1', true: '#38bdf8' }}
+                thumbColor={Platform.OS === 'ios' ? '#ffffff' : showAirQuality ? '#ffffff' : '#f8fafc'}
+                ios_backgroundColor={isDark ? '#334155' : '#cbd5e1'}
+              />
+            </View>
+
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: showTides ? 8 : 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Waves size={20} color={isDark ? '#93c5fd' : '#3b82f6'} style={{ marginRight: 8 }} />

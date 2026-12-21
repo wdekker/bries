@@ -8,6 +8,7 @@ import { getWeatherGradient } from '../utils/weather';
 
 import { HeaderSearch } from '../components/HeaderSearch';
 import { CurrentWeather } from '../components/CurrentWeather';
+import { AirQualityCard } from '../components/AirQualityCard';
 import { HourlyForecast } from '../components/HourlyForecast';
 import { OfflineBanner } from '../components/OfflineBanner';
 
@@ -47,6 +48,7 @@ export default function HomeScreen() {
     toggleSunEvents,
     toggleMoonPhase,
     toggleShowTides,
+    toggleShowAirQuality,
     saveTideApiKey,
     language,
     changeLanguage,
@@ -101,6 +103,7 @@ export default function HomeScreen() {
           onToggleSunEvents={toggleSunEvents}
           onToggleMoonPhase={toggleMoonPhase}
           onToggleTides={toggleShowTides}
+          onToggleAirQuality={toggleShowAirQuality}
           onChangeApiKey={saveTideApiKey}
           onChangeLanguage={changeLanguage}
         />
@@ -139,6 +142,7 @@ export default function HomeScreen() {
           />
 
           <CurrentWeather />
+          <AirQualityCard />
           <HourlyForecast />
           <Suspense
             fallback={

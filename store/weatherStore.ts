@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { WeatherData, LocationState, SavedCity, TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
+import { WeatherData, LocationState, SavedCity, TemperatureUnit, WindSpeedUnit, TideData, AirQualityData } from '../types/weather';
 import { i18n } from '../utils/i18n';
 
 interface WeatherState {
@@ -24,8 +24,10 @@ interface WeatherState {
   showSunEvents: boolean;
   showMoonPhase: boolean;
   showTides: boolean;
+  showAirQuality: boolean;
   stormglassApiKey: string;
   tideData: TideData | null;
+  airQualityData: AirQualityData | null;
   showSettings: boolean;
 
   setWeatherData: (data: WeatherData | null) => void;
@@ -49,8 +51,10 @@ interface WeatherState {
   setShowSunEvents: (show: boolean) => void;
   setShowMoonPhase: (show: boolean) => void;
   setShowTides: (show: boolean) => void;
+  setShowAirQuality: (show: boolean) => void;
   setStormglassApiKey: (key: string) => void;
   setTideData: (data: TideData | null) => void;
+  setAirQualityData: (data: AirQualityData | null) => void;
   setShowSettings: (show: boolean) => void;
 }
 
@@ -76,8 +80,10 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   showSunEvents: true,
   showMoonPhase: true,
   showTides: false,
+  showAirQuality: true,
   stormglassApiKey: '',
   tideData: null,
+  airQualityData: null,
   showSettings: false,
 
   setWeatherData: (data) => set({ weatherData: data }),
@@ -103,7 +109,9 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   setShowSunEvents: (showSunEvents) => set({ showSunEvents }),
   setShowMoonPhase: (showMoonPhase) => set({ showMoonPhase }),
   setShowTides: (showTides) => set({ showTides }),
+  setShowAirQuality: (showAirQuality) => set({ showAirQuality }),
   setStormglassApiKey: (stormglassApiKey) => set({ stormglassApiKey }),
   setTideData: (tideData) => set({ tideData }),
+  setAirQualityData: (airQualityData) => set({ airQualityData }),
   setShowSettings: (showSettings) => set({ showSettings }),
 }));

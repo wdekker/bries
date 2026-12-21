@@ -73,6 +73,25 @@ test.describe('Bries Weather App', () => {
         body: JSON.stringify(buildMockForecast()),
       })
     );
+    await page.route('https://air-quality-api.open-meteo.com/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          current: {
+            european_aqi: 18,
+            pm2_5: 5.2,
+            pm10: 10.1,
+            grass_pollen: 12,
+            birch_pollen: 0,
+            alder_pollen: 0,
+            mugwort_pollen: 0,
+            ragweed_pollen: 0,
+            olive_pollen: 0,
+          },
+        }),
+      })
+    );
 
     await page.goto('/');
 

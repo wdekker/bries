@@ -68,3 +68,17 @@ export interface TideData {
   };
   retrievedAt: number;
 }
+
+export interface AirQualityData {
+  european_aqi: number | null;
+  pm2_5: number | null;
+  pm10: number | null;
+  pollen: {
+    grass: number | null;
+    birch: number | null;
+    alder: number | null;
+    mugwort: number | null;
+    ragweed: number | null;
+    olive: number | null;
+  };
+}

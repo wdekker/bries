@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { Platform, AppState, AppStateStatus } from 'react-native';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { TemperatureUnit, WindSpeedUnit, TideData, SavedCity } from '../types/weather';
+import { TemperatureUnit, WindSpeedUnit, TideData, SavedCity, AirQualityData } from '../types/weather';
 import { i18n, initI18n, setLanguage } from '../utils/i18n';
 import { useWeatherStore } from '../store/weatherStore';
 
@@ -15,6 +15,7 @@ const SHOW_TIDES_KEY = '@weather_show_tides';
 const TIDES_API_KEY = '@weather_tides_api_key';
 const TIDES_CACHE_KEY = '@weather_tides_cache';
 const SAVED_CITIES_KEY = '@weather_saved_cities';
+const SHOW_AIR_QUALITY_KEY = '@weather_show_air_quality';
 
 const getAccurateLocation = async (): Promise<Location.LocationObject> => {
   const steps = [
@@ -64,8 +65,10 @@ export function useWeather() {
   const showSunEvents = useWeatherStore(state => state.showSunEvents);
   const showMoonPhase = useWeatherStore(state => state.showMoonPhase);
   const showTides = useWeatherStore(state => state.showTides);
+  const showAirQuality = useWeatherStore(state => state.showAirQuality);
   const stormglassApiKey = useWeatherStore(state => state.stormglassApiKey);
   const tideData = useWeatherStore(state => state.tideData);
+  const airQualityData = useWeatherStore(state => state.airQualityData);
   const showSettings = useWeatherStore(state => state.showSettings);
 
   const setWeatherData = useWeatherStore(state => state.setWeatherData);
@@ -87,8 +90,10 @@ export function useWeather() {
   const setShowSunEvents = useWeatherStore(state => state.setShowSunEvents);
   const setShowMoonPhase = useWeatherStore(state => state.setShowMoonPhase);
   const setShowTides = useWeatherStore(state => state.setShowTides);
+  const setShowAirQuality = useWeatherStore(state => state.setShowAirQuality);
   const setStormglassApiKey = useWeatherStore(state => state.setStormglassApiKey);
   const setTideData = useWeatherStore(state => state.setTideData);
+  const setAirQualityData = useWeatherStore(state => state.setAirQualityData);
   const setShowSettings = useWeatherStore(state => state.setShowSettings);
 
   const requestSeqRef = useRef(0);
@@ -232,6 +237,39 @@ export function useWeather() {
         }
       }
 
+      if (!isHistorical && useWeatherStore.getState().showAirQuality) {
+        try {
+          const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi,pm2_5,pm10,grass_pollen,birch_pollen,alder_pollen,mugwort_pollen,ragweed_pollen,olive_pollen&timezone=auto`;
+          const aqRes = await fetch(aqUrl, { cache: 'no-store', signal: controller?.signal });
+          if (seq === requestSeqRef.current && aqRes.ok) {
+            const aqJson = await aqRes.json();
+            const cur = aqJson?.current;
+            if (cur && seq === requestSeqRef.current) {
+              const formattedAq: AirQualityData = {
+                european_aqi: cur.european_aqi ?? null,
+                pm2_5: cur.pm2_5 ?? null,
+                pm10: cur.pm10 ?? null,
+                pollen: {
+                  grass: cur.grass_pollen ?? null,
+                  birch: cur.birch_pollen ?? null,
+                  alder: cur.alder_pollen ?? null,
+                  mugwort: cur.mugwort_pollen ?? null,
+                  ragweed: cur.ragweed_pollen ?? null,
+                  olive: cur.olive_pollen ?? null,
+                },
+              };
+              setAirQualityData(formattedAq);
+            }
+          }
+        } catch (err) {
+          if ((err as any)?.name !== 'AbortError') {
+            setAirQualityData(null);
+          }
+        }
+      } else if (seq === requestSeqRef.current) {
+        setAirQualityData(null);
+      }
+
       if (!isHistorical) {
         try {
           await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({
@@ -246,6 +284,11 @@ export function useWeather() {
       console.error('Error fetching weather:', err);
       // Fallback logic
       try {
+        try {
+          const savedAirQuality = await AsyncStorage.getItem(SHOW_AIR_QUALITY_KEY);
+          if (savedAirQuality !== null) setShowAirQuality(JSON.parse(savedAirQuality));
+        } catch {}
+
         try {
           const savedCitiesStr = await AsyncStorage.getItem(SAVED_CITIES_KEY);
           if (savedCitiesStr) {
@@ -276,7 +319,7 @@ export function useWeather() {
       }
       setLoading(false); 
     }
-  }, [setCityName, setError, setIsOffline, setLastFetchedTime, setLoading, setLocationState, setTideData, setWeatherData]);
+  }, [setAirQualityData, setCityName, setError, setIsOffline, setLastFetchedTime, setLoading, setLocationState, setTideData, setWeatherData]);
 
   const handleSelectCity = async (city: any) => {
     setIsSearchExpanded(false);
@@ -411,6 +454,18 @@ export function useWeather() {
     } catch (e) {}
   };
 
+  const toggleShowAirQuality = async (value: boolean) => {
+    setShowAirQuality(value);
+    try {
+      await AsyncStorage.setItem(SHOW_AIR_QUALITY_KEY, JSON.stringify(value));
+      if (value && locationState && !selectedDate) {
+        fetchWeather(locationState.lat, locationState.lon, locationState.city);
+      } else if (!value) {
+        setAirQualityData(null);
+      }
+    } catch {}
+  };
+
   const saveTideApiKey = async (value: string) => {
     setStormglassApiKey(value);
     try {
@@ -469,6 +524,11 @@ export function useWeather() {
           const tideCacheStr = await AsyncStorage.getItem(TIDES_CACHE_KEY);
           if (tideCacheStr) setTideData(JSON.parse(tideCacheStr).data);
         } catch (err) {}
+
+        try {
+          const savedAirQuality = await AsyncStorage.getItem(SHOW_AIR_QUALITY_KEY);
+          if (savedAirQuality !== null) setShowAirQuality(JSON.parse(savedAirQuality));
+        } catch {}
 
         try {
           const savedCitiesStr = await AsyncStorage.getItem(SAVED_CITIES_KEY);
@@ -613,6 +673,9 @@ export function useWeather() {
     toggleMoonPhase,
     showTides,
     toggleShowTides,
+    showAirQuality,
+    toggleShowAirQuality,
+    airQualityData,
     stormglassApiKey,
     saveTideApiKey,
     tideData,

@@ -13,7 +13,7 @@ module.exports = {
   clientsClaim: true,
   runtimeCaching: [
     {
-      urlPattern: /^https:\/\/(api|archive-api)\.open-meteo\.com\/.*/i,
+      urlPattern: /^https:\/\/(api|archive-api|air-quality-api)\.open-meteo\.com\/.*/i,
       handler: 'NetworkFirst',
       options: {
         cacheName: 'weather-api-cache',
