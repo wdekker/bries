@@ -27,6 +27,14 @@ export const getWeatherInfo = (code: number, isDay: boolean = true) => {
 };
 
 export function formatWindSpeed(speedKmh: number, unit: WindSpeedUnit): string {
+  if (unit === 'mph') {
+    const mph = speedKmh * 0.621371;
+    return `${mph.toFixed(1)} mph`;
+  }
+  if (unit === 'm/s') {
+    const ms = speedKmh / 3.6;
+    return `${ms.toFixed(1)} m/s`;
+  }
   if (unit === 'Knots') {
     const knots = speedKmh * 0.539957;
     return `${knots.toFixed(1)} kn`;

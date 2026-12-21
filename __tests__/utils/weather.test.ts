@@ -1,4 +1,4 @@
-import { getWeatherInfo, generateHourlyItems, parseLocalDate, formatWindDirection, getWeatherGradient } from '../../utils/weather';
+import { getWeatherInfo, generateHourlyItems, parseLocalDate, formatWindDirection, formatWindSpeed, getWeatherGradient } from '../../utils/weather';
 import { Sun, CloudRain, CloudDrizzle, CloudSnow } from 'lucide-react-native';
 
 const mockHourly = {
@@ -49,6 +49,14 @@ describe('weather utils', () => {
     expect(formatWindDirection(225)).toBe('SW');
     expect(formatWindDirection(350)).toBe('N');
     expect(formatWindDirection(undefined)).toBe('');
+  });
+
+  it('formats wind speed across km/h, mph, m/s, Knots, and Beaufort', () => {
+    expect(formatWindSpeed(36, 'km/h')).toBe('36.0 km/h');
+    expect(formatWindSpeed(36, 'm/s')).toBe('10.0 m/s');
+    expect(formatWindSpeed(10, 'mph')).toBe('6.2 mph');
+    expect(formatWindSpeed(10, 'Knots')).toBe('5.4 kn');
+    expect(formatWindSpeed(25, 'Beaufort')).toBe('Bft 4');
   });
 
   it('returns distinct adaptive gradients for weather conditions and day/night', () => {

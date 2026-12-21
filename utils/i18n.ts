@@ -370,25 +370,34 @@ i18n.enableFallback = true;
 i18n.defaultLocale = 'en';
 
 export const LANGUAGE_KEY = '@app_language';
+const SUPPORTED_LANGUAGES = ['en', 'de', 'fr', 'nl'];
 
-export const initI18n = async () => {
-  const supportedLanguages = ['en', 'de', 'fr', 'nl'];
-  
+export const getSystemLocale = (): string => {
+  const deviceLanguage = getLocales()[0]?.languageCode || 'en';
+  return SUPPORTED_LANGUAGES.includes(deviceLanguage) ? deviceLanguage : 'en';
+};
+
+export const initI18n = async (): Promise<string> => {
   try {
     const savedLang = await AsyncStorage.getItem(LANGUAGE_KEY);
-    if (savedLang) {
+    if (savedLang && savedLang !== 'system' && SUPPORTED_LANGUAGES.includes(savedLang)) {
       i18n.locale = savedLang;
-    } else {
-      const deviceLanguage = getLocales()[0]?.languageCode || 'en';
-      i18n.locale = supportedLanguages.includes(deviceLanguage) ? deviceLanguage : 'en';
+      return savedLang;
     }
-  } catch (e) {
-    const deviceLanguage = getLocales()[0]?.languageCode || 'en';
-    i18n.locale = supportedLanguages.includes(deviceLanguage) ? deviceLanguage : 'en';
+    i18n.locale = getSystemLocale();
+    return 'system';
+  } catch {
+    i18n.locale = getSystemLocale();
+    return 'system';
   }
 };
 
 export const setLanguage = async (lang: string) => {
+  if (lang === 'system') {
+    i18n.locale = getSystemLocale();
+    await AsyncStorage.setItem(LANGUAGE_KEY, 'system');
+    return;
+  }
   i18n.locale = lang;
   await AsyncStorage.setItem(LANGUAGE_KEY, lang);
 };

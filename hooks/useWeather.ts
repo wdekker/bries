@@ -80,6 +80,7 @@ export function useWeather() {
   const setLastFetchedTime = useWeatherStore(state => state.setLastFetchedTime);
   const setLocationState = useWeatherStore(state => state.setLocationState);
   const setLanguageState = useWeatherStore(state => state.setLanguage);
+  const setLanguagePreference = useWeatherStore(state => state.setLanguagePreference);
   const setSelectedDate = useWeatherStore(state => state.setSelectedDate);
   const setIsSearchExpanded = useWeatherStore(state => state.setIsSearchExpanded);
   const setSearchQuery = useWeatherStore(state => state.setSearchQuery);
@@ -478,12 +479,14 @@ export function useWeather() {
 
   const changeLanguage = async (lang: string) => {
     await setLanguage(lang);
+    setLanguagePreference(lang);
     setLanguageState(i18n.locale);
   };
 
   useEffect(() => {
     const initData = async () => {
-      await initI18n();
+      const pref = await initI18n();
+      setLanguagePreference(pref);
       setLanguageState(i18n.locale);
       let loadedUnit: TemperatureUnit = 'C';
       try {
@@ -494,7 +497,7 @@ export function useWeather() {
         }
 
         const savedWindUnit = await AsyncStorage.getItem(WIND_UNIT_KEY);
-        if (savedWindUnit && (savedWindUnit === 'km/h' || savedWindUnit === 'Beaufort' || savedWindUnit === 'Knots')) {
+        if (savedWindUnit && (savedWindUnit === 'km/h' || savedWindUnit === 'mph' || savedWindUnit === 'm/s' || savedWindUnit === 'Beaufort' || savedWindUnit === 'Knots')) {
           setWindUnit(savedWindUnit as WindSpeedUnit);
         }
 

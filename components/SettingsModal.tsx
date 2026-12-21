@@ -29,16 +29,19 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
   const showAirQuality = useWeatherStore(state => state.showAirQuality);
   const stormglassApiKey = useWeatherStore(state => state.stormglassApiKey);
   const language = useWeatherStore(state => state.language);
+  const languagePreference = useWeatherStore(state => state.languagePreference);
   
   const { isInstallable, promptInstall } = usePWAInstall();
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
 
-  const languageNames = {
+  const languageNames: Record<string, string> = {
+    system: i18n.t('system', { locale: language }),
     en: 'English',
     de: 'Deutsch',
     fr: 'Français',
     nl: 'Nederlands'
   };
+  const windUnits: WindSpeedUnit[] = ['km/h', 'mph', 'm/s', 'Beaufort', 'Knots'];
 
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
@@ -65,24 +68,24 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
                 activeOpacity={0.7}
               >
                 <Text style={{ color: isDark ? '#ffffff' : '#000000', fontSize: 15, fontWeight: '500' }}>
-                  {languageNames[language as keyof typeof languageNames] || 'English'}
+                  {languageNames[languagePreference] || languageNames[language] || 'English'}
                 </Text>
                 {langDropdownOpen ? <ChevronUp size={20} color={isDark ? '#cbd5e1' : '#64748b'} /> : <ChevronDown size={20} color={isDark ? '#cbd5e1' : '#64748b'} />}
               </TouchableOpacity>
 
               {langDropdownOpen && (
                 <View style={[styles.dropdownList, { backgroundColor: isDark ? '#334155' : '#f8fafc' }]}>
-                  {['en', 'de', 'fr', 'nl'].map(lang => (
+                  {['system', 'en', 'de', 'fr', 'nl'].map(lang => (
                     <TouchableOpacity 
                       key={lang}
-                      style={[styles.dropdownItem, language === lang && { backgroundColor: isDark ? 'rgba(56, 189, 248, 0.15)' : 'rgba(56, 189, 248, 0.1)' }]}
+                      style={[styles.dropdownItem, languagePreference === lang && { backgroundColor: isDark ? 'rgba(56, 189, 248, 0.15)' : 'rgba(56, 189, 248, 0.1)' }]}
                       onPress={() => {
                         onChangeLanguage(lang);
                         setLangDropdownOpen(false);
                       }}
                     >
-                      <Text style={{ color: language === lang ? '#38bdf8' : (isDark ? '#ffffff' : '#000000'), fontSize: 15, fontWeight: language === lang ? '600' : '400' }}>
-                        {languageNames[lang as keyof typeof languageNames]}
+                      <Text style={{ color: languagePreference === lang ? '#38bdf8' : (isDark ? '#ffffff' : '#000000'), fontSize: 15, fontWeight: languagePreference === lang ? '600' : '400' }}>
+                        {languageNames[lang]}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -115,39 +118,23 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
           </View>
 
           <Text style={[styles.modalLabel, { color: isDark ? '#cbd5e1' : '#64748b', marginTop: 16 }]}>{i18n.t('windSpeedUnit', { locale: language })}</Text>
-          <View style={styles.unitToggleRow}>
-            <TouchableOpacity 
-              style={[
-                styles.unitBtn, 
-                windUnit === 'km/h' ? { backgroundColor: '#38bdf8' } : { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
-                { marginRight: 4 }
-              ]}
-              onPress={() => onToggleWindUnit('km/h')}
-            >
-              <Text style={{ color: windUnit === 'km/h' ? '#ffffff' : (isDark ? '#ffffff' : '#000000'), fontWeight: '600', fontSize: 13 }}>km/h</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={[
-                styles.unitBtn, 
-                windUnit === 'Beaufort' ? { backgroundColor: '#38bdf8' } : { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
-                { marginHorizontal: 4 }
-              ]}
-              onPress={() => onToggleWindUnit('Beaufort')}
-            >
-              <Text style={{ color: windUnit === 'Beaufort' ? '#ffffff' : (isDark ? '#ffffff' : '#000000'), fontWeight: '600', fontSize: 13 }}>Beaufort</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[
-                styles.unitBtn, 
-                windUnit === 'Knots' ? { backgroundColor: '#38bdf8' } : { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
-                { marginLeft: 4 }
-              ]}
-              onPress={() => onToggleWindUnit('Knots')}
-            >
-              <Text style={{ color: windUnit === 'Knots' ? '#ffffff' : (isDark ? '#ffffff' : '#000000'), fontWeight: '600', fontSize: 13 }}>Knots</Text>
-            </TouchableOpacity>
+          <View style={styles.windUnitRow}>
+            {windUnits.map((wUnit) => (
+              <TouchableOpacity
+                key={wUnit}
+                style={[
+                  styles.windUnitBtn,
+                  windUnit === wUnit
+                    ? { backgroundColor: '#38bdf8' }
+                    : { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+                ]}
+                onPress={() => onToggleWindUnit(wUnit)}
+              >
+                <Text style={{ color: windUnit === wUnit ? '#ffffff' : (isDark ? '#ffffff' : '#000000'), fontWeight: '600', fontSize: 13 }}>
+                  {wUnit}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
 
           {isInstallable && (
@@ -312,6 +299,20 @@ const styles = StyleSheet.create({
     paddingVertical: 14, 
     alignItems: 'center', 
     borderRadius: 12, 
+  },
+  windUnitRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  windUnitBtn: {
+    flexGrow: 1,
+    minWidth: '18%',
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    borderRadius: 12,
   },
   aboutContainer: {
     marginTop: 16,

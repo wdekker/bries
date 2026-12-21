@@ -12,6 +12,7 @@ interface WeatherState {
   lastFetchedTime: Date | null;
   locationState: LocationState | null;
   language: string;
+  languagePreference: string;
   selectedDate: Date | null;
   
   isSearchExpanded: boolean;
@@ -39,6 +40,7 @@ interface WeatherState {
   setLastFetchedTime: (time: Date | null) => void;
   setLocationState: (state: LocationState | null | ((prev: LocationState | null) => LocationState | null)) => void;
   setLanguage: (lang: string) => void;
+  setLanguagePreference: (pref: string) => void;
   setSelectedDate: (date: Date | null) => void;
 
   setIsSearchExpanded: (expanded: boolean) => void;
@@ -68,6 +70,7 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   lastFetchedTime: null,
   locationState: null,
   language: i18n.locale,
+  languagePreference: 'system',
   selectedDate: null,
 
   isSearchExpanded: false,
@@ -97,6 +100,7 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
     locationState: typeof updater === 'function' ? updater(state.locationState) : updater
   })),
   setLanguage: (language) => set({ language }),
+  setLanguagePreference: (languagePreference) => set({ languagePreference }),
   setSelectedDate: (selectedDate) => set({ selectedDate }),
 
   setIsSearchExpanded: (isSearchExpanded) => set({ isSearchExpanded }),
