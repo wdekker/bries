@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { Platform, AppState, AppStateStatus } from 'react-native';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
+import { TemperatureUnit, WindSpeedUnit, TideData, SavedCity } from '../types/weather';
 import { i18n, initI18n, setLanguage } from '../utils/i18n';
 import { useWeatherStore } from '../store/weatherStore';
 
@@ -14,6 +14,7 @@ const MOON_PHASE_KEY = '@weather_moon_phase';
 const SHOW_TIDES_KEY = '@weather_show_tides';
 const TIDES_API_KEY = '@weather_tides_api_key';
 const TIDES_CACHE_KEY = '@weather_tides_cache';
+const SAVED_CITIES_KEY = '@weather_saved_cities';
 
 const getAccurateLocation = async (): Promise<Location.LocationObject> => {
   const steps = [
@@ -56,6 +57,7 @@ export function useWeather() {
   const isSearchExpanded = useWeatherStore(state => state.isSearchExpanded);
   const searchQuery = useWeatherStore(state => state.searchQuery);
   const searchResults = useWeatherStore(state => state.searchResults);
+  const savedCities = useWeatherStore(state => state.savedCities);
 
   const unit = useWeatherStore(state => state.unit);
   const windUnit = useWeatherStore(state => state.windUnit);
@@ -79,6 +81,7 @@ export function useWeather() {
   const setIsSearchExpanded = useWeatherStore(state => state.setIsSearchExpanded);
   const setSearchQuery = useWeatherStore(state => state.setSearchQuery);
   const setSearchResults = useWeatherStore(state => state.setSearchResults);
+  const setSavedCities = useWeatherStore(state => state.setSavedCities);
   const setUnit = useWeatherStore(state => state.setUnit);
   const setWindUnit = useWeatherStore(state => state.setWindUnit);
   const setShowSunEvents = useWeatherStore(state => state.setShowSunEvents);
@@ -242,6 +245,14 @@ export function useWeather() {
       console.error('Error fetching weather:', err);
       // Fallback logic
       try {
+        try {
+          const savedCitiesStr = await AsyncStorage.getItem(SAVED_CITIES_KEY);
+          if (savedCitiesStr) {
+            const parsed = JSON.parse(savedCitiesStr);
+            if (Array.isArray(parsed)) setSavedCities(parsed);
+          }
+        } catch {}
+
         const cachedStr = await AsyncStorage.getItem(CACHE_KEY);
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
@@ -273,6 +284,43 @@ export function useWeather() {
     setLoading(true);
     setLocationState({ lat: city.latitude, lon: city.longitude, city: city.name, isAutoLocation: false });
     await fetchWeather(city.latitude, city.longitude, city.name);
+  };
+
+  const handleSelectSavedCity = async (city: SavedCity) => {
+    setIsSearchExpanded(false);
+    setSearchQuery('');
+    setSearchResults([]);
+    setLoading(true);
+    setLocationState({ lat: city.lat, lon: city.lon, city: city.name, isAutoLocation: false });
+    await fetchWeather(city.lat, city.lon, city.name);
+  };
+
+  const isSameCity = (a: { name: string; lat: number; lon: number }, b: { name: string; lat: number; lon: number }) =>
+    a.name.toLowerCase() === b.name.toLowerCase() || (Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05);
+
+  const isCurrentCitySaved = Boolean(
+    locationState && savedCities.some(c => isSameCity(c, { name: locationState.city, lat: locationState.lat, lon: locationState.lon }))
+  );
+
+  const toggleSaveCurrentCity = async () => {
+    if (!locationState) return;
+    const target: SavedCity = { name: locationState.city, lat: locationState.lat, lon: locationState.lon };
+    const exists = savedCities.some(c => isSameCity(c, target));
+    const next = exists
+      ? savedCities.filter(c => !isSameCity(c, target))
+      : [target, ...savedCities].slice(0, 10);
+    setSavedCities(next);
+    try {
+      await AsyncStorage.setItem(SAVED_CITIES_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const removeSavedCity = async (city: SavedCity) => {
+    const next = savedCities.filter(c => !isSameCity(c, city));
+    setSavedCities(next);
+    try {
+      await AsyncStorage.setItem(SAVED_CITIES_KEY, JSON.stringify(next));
+    } catch {}
   };
 
   const handleCurrentLocation = async () => {
@@ -421,6 +469,14 @@ export function useWeather() {
           if (tideCacheStr) setTideData(JSON.parse(tideCacheStr).data);
         } catch (err) {}
 
+        try {
+          const savedCitiesStr = await AsyncStorage.getItem(SAVED_CITIES_KEY);
+          if (savedCitiesStr) {
+            const parsed = JSON.parse(savedCitiesStr);
+            if (Array.isArray(parsed)) setSavedCities(parsed);
+          }
+        } catch {}
+
         const cachedStr = await AsyncStorage.getItem(CACHE_KEY);
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
@@ -536,6 +592,11 @@ export function useWeather() {
     setSearchQuery,
     searchResults,
     setSearchResults,
+    savedCities,
+    isCurrentCitySaved,
+    toggleSaveCurrentCity,
+    removeSavedCity,
+    handleSelectSavedCity,
     unit,
     windUnit,
     showSunEvents,

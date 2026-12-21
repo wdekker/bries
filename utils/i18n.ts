@@ -70,7 +70,10 @@ const translations = {
     hourAgo: '1 hour ago',
     hoursAgo: '%{count} hours ago',
     stormglassPlaceholder: 'Stormglass.io API Key',
-    getStormglassKey: 'Get a free API key at stormglass.io'
+    getStormglassKey: 'Get a free API key at stormglass.io',
+    saveCity: 'Save current city',
+    removeSavedCity: 'Remove saved city',
+    savedCities: 'Saved Cities'
   },
   de: {
     clearSky: 'Klarer Himmel',
@@ -139,7 +142,10 @@ const translations = {
     hourAgo: 'vor 1 Stunde',
     hoursAgo: 'vor %{count} Stunden',
     stormglassPlaceholder: 'Stormglass.io API-Schlüssel',
-    getStormglassKey: 'Kostenlosen API-Schlüssel bei stormglass.io holen'
+    getStormglassKey: 'Kostenlosen API-Schlüssel bei stormglass.io holen',
+    saveCity: 'Aktuelle Stadt speichern',
+    removeSavedCity: 'Gespeicherte Stadt entfernen',
+    savedCities: 'Gespeicherte Städte'
   },
   fr: {
     clearSky: 'Ciel Dégagé',
@@ -208,7 +214,10 @@ const translations = {
     hourAgo: '1 heure',
     hoursAgo: '%{count} heures',
     stormglassPlaceholder: 'Clé API Stormglass.io',
-    getStormglassKey: 'Obtenez une clé API gratuite sur stormglass.io'
+    getStormglassKey: 'Obtenez une clé API gratuite sur stormglass.io',
+    saveCity: 'Enregistrer la ville actuelle',
+    removeSavedCity: 'Supprimer la ville enregistrée',
+    savedCities: 'Villes enregistrées'
   },
   nl: {
     clearSky: 'Heldere Lucht',
@@ -277,7 +286,10 @@ const translations = {
     hourAgo: '1 uur geleden',
     hoursAgo: '%{count} uur geleden',
     stormglassPlaceholder: 'Stormglass.io API-sleutel',
-    getStormglassKey: 'Haal een gratis API-sleutel op stormglass.io'
+    getStormglassKey: 'Haal een gratis API-sleutel op stormglass.io',
+    saveCity: 'Huidige stad opslaan',
+    removeSavedCity: 'Opgeslagen stad verwijderen',
+    savedCities: 'Opgeslagen steden'
   }
 };
 

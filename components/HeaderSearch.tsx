@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Text, StyleSheet, Platform, Animated, Easing } from 'react-native';
-import { Search, MapPin, X, Settings as SettingsIcon, RefreshCcw, Calendar } from 'lucide-react-native';
+import { View, TextInput, TouchableOpacity, Text, ScrollView, StyleSheet, Platform, Animated, Easing } from 'react-native';
+import { Search, MapPin, X, Settings as SettingsIcon, RefreshCcw, Calendar, Star } from 'lucide-react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { i18n } from '../utils/i18n';
+import { SavedCity } from '../types/weather';
 
 interface HeaderSearchProps {
   isDark: boolean;
@@ -20,13 +21,20 @@ interface HeaderSearchProps {
   selectedDate: Date | null;
   setSelectedDate: (date: Date | null) => void;
   language: string;
+  cityName?: string;
+  savedCities?: SavedCity[];
+  isCurrentCitySaved?: boolean;
+  onToggleSaveCity?: () => void;
+  onSelectSavedCity?: (city: SavedCity) => void;
+  onRemoveSavedCity?: (city: SavedCity) => void;
 }
 
 export const HeaderSearch = React.memo(function HeaderSearch({
   isDark,
   isSearchExpanded, setIsSearchExpanded, searchQuery, setSearchQuery, 
   searchResults, setSearchResults, handleSelectCity, handleCurrentLocation, handleRefresh, isRefreshing, setShowSettings,
-  selectedDate, setSelectedDate, language
+  selectedDate, setSelectedDate, language,
+  cityName, savedCities = [], isCurrentCitySaved = false, onToggleSaveCity, onSelectSavedCity, onRemoveSavedCity
 }: HeaderSearchProps) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const textColor = isDark ? '#f8fafc' : '#ffffff';
@@ -110,6 +118,17 @@ export const HeaderSearch = React.memo(function HeaderSearch({
           </View>
         ) : (
           <View style={styles.headerActions}>
+            {onToggleSaveCity && (
+              <TouchableOpacity
+                testID="save-city-button"
+                accessibilityRole="button"
+                accessibilityLabel={i18n.t(isCurrentCitySaved ? 'removeSavedCity' : 'saveCity', { locale: language })}
+                onPress={onToggleSaveCity}
+                style={[styles.iconBtn, { backgroundColor: isCurrentCitySaved ? activeCardBg : cardBg }]}
+              >
+                <Star size={22} color={isCurrentCitySaved ? '#fbbf24' : textColor} fill={isCurrentCitySaved ? '#fbbf24' : 'none'} />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               testID="search-button"
               accessibilityRole="button"
@@ -161,6 +180,46 @@ export const HeaderSearch = React.memo(function HeaderSearch({
           </View>
         )}
       </View>
+
+      {!isSearchExpanded && savedCities.length > 0 && onSelectSavedCity && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.savedCitiesRow}
+        >
+          {savedCities.map((city) => {
+            const isActive = cityName && city.name.toLowerCase() === cityName.toLowerCase();
+            return (
+              <View
+                key={`${city.name}-${city.lat.toFixed(2)}-${city.lon.toFixed(2)}`}
+                style={[styles.savedCityChip, { backgroundColor: isActive ? activeCardBg : cardBg }]}
+              >
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={city.name}
+                  onPress={() => onSelectSavedCity(city)}
+                  style={styles.savedCityLabelBtn}
+                >
+                  <Text style={[styles.savedCityText, { color: textColor, fontWeight: isActive ? '700' : '500' }]}>
+                    {city.name}
+                  </Text>
+                </TouchableOpacity>
+                {onRemoveSavedCity && (
+                  <TouchableOpacity
+                    testID={`remove-saved-city-${city.name}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${i18n.t('removeSavedCity', { locale: language })} ${city.name}`}
+                    onPress={() => onRemoveSavedCity(city)}
+                    style={styles.savedCityRemoveBtn}
+                  >
+                    <X size={14} color={subTextColor} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            );
+          })}
+        </ScrollView>
+      )}
 
       {selectedDate && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}>
@@ -282,5 +341,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  savedCitiesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 10,
+  },
+  savedCityChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 18,
+    paddingLeft: 12,
+    paddingRight: 8,
+    paddingVertical: 6,
+  },
+  savedCityLabelBtn: {
+    paddingRight: 4,
+  },
+  savedCityText: {
+    fontSize: 13,
+  },
+  savedCityRemoveBtn: {
+    padding: 2,
+    marginLeft: 2,
   },
 });

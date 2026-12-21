@@ -39,6 +39,12 @@ export interface LocationState {
   isAutoLocation?: boolean;
 }
 
+export interface SavedCity {
+  name: string;
+  lat: number;
+  lon: number;
+}
+
 export type TemperatureUnit = 'C' | 'F';
 
 export type WindSpeedUnit = 'km/h' | 'mph' | 'm/s' | 'Knots' | 'Beaufort';

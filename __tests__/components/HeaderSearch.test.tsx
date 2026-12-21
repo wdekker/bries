@@ -123,4 +123,46 @@ describe('HeaderSearch Component - Time Travel', () => {
     fireEvent.press(getByTestId('settings-button'));
     expect(setShowSettings).toHaveBeenCalledWith(true);
   });
+
+  it('supports saving, selecting, and removing favorite cities', () => {
+    const onToggleSaveCity = jest.fn();
+    const onSelectSavedCity = jest.fn();
+    const onRemoveSavedCity = jest.fn();
+    const savedCities = [{ name: 'Amsterdam', lat: 52.37, lon: 4.89 }];
+
+    const { getByTestId, getByText } = render(
+      <HeaderSearch
+        isDark={false}
+        isSearchExpanded={false}
+        setIsSearchExpanded={jest.fn()}
+        searchQuery=""
+        setSearchQuery={jest.fn()}
+        searchResults={[]}
+        setSearchResults={jest.fn()}
+        handleSelectCity={jest.fn()}
+        handleCurrentLocation={jest.fn()}
+        handleRefresh={jest.fn()}
+        isRefreshing={false}
+        setShowSettings={jest.fn()}
+        selectedDate={null}
+        setSelectedDate={jest.fn()}
+        language="en"
+        cityName="Berlin"
+        savedCities={savedCities}
+        isCurrentCitySaved={false}
+        onToggleSaveCity={onToggleSaveCity}
+        onSelectSavedCity={onSelectSavedCity}
+        onRemoveSavedCity={onRemoveSavedCity}
+      />
+    );
+
+    fireEvent.press(getByTestId('save-city-button'));
+    expect(onToggleSaveCity).toHaveBeenCalled();
+
+    fireEvent.press(getByText('Amsterdam'));
+    expect(onSelectSavedCity).toHaveBeenCalledWith(savedCities[0]);
+
+    fireEvent.press(getByTestId('remove-saved-city-Amsterdam'));
+    expect(onRemoveSavedCity).toHaveBeenCalledWith(savedCities[0]);
+  });
 });

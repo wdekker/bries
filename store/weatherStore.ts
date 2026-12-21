@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { WeatherData, LocationState, TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
+import { WeatherData, LocationState, SavedCity, TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
 import { i18n } from '../utils/i18n';
 
 interface WeatherState {
@@ -17,6 +17,7 @@ interface WeatherState {
   isSearchExpanded: boolean;
   searchQuery: string;
   searchResults: any[];
+  savedCities: SavedCity[];
 
   unit: TemperatureUnit;
   windUnit: WindSpeedUnit;
@@ -41,6 +42,7 @@ interface WeatherState {
   setIsSearchExpanded: (expanded: boolean) => void;
   setSearchQuery: (query: string) => void;
   setSearchResults: (results: any[]) => void;
+  setSavedCities: (cities: SavedCity[]) => void;
 
   setUnit: (unit: TemperatureUnit) => void;
   setWindUnit: (unit: WindSpeedUnit) => void;
@@ -67,6 +69,7 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   isSearchExpanded: false,
   searchQuery: '',
   searchResults: [],
+  savedCities: [],
 
   unit: 'C',
   windUnit: 'km/h',
@@ -93,6 +96,7 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
   setIsSearchExpanded: (isSearchExpanded) => set({ isSearchExpanded }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setSearchResults: (searchResults) => set({ searchResults }),
+  setSavedCities: (savedCities) => set({ savedCities }),
 
   setUnit: (unit) => set({ unit }),
   setWindUnit: (windUnit) => set({ windUnit }),

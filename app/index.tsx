@@ -23,6 +23,7 @@ export default function HomeScreen() {
     error,
     isOffline,
     refreshing,
+    cityName,
     lastFetchedTime,
     isSearchExpanded,
     setIsSearchExpanded,
@@ -30,6 +31,11 @@ export default function HomeScreen() {
     setSearchQuery,
     searchResults,
     setSearchResults,
+    savedCities,
+    isCurrentCitySaved,
+    toggleSaveCurrentCity,
+    removeSavedCity,
+    handleSelectSavedCity,
     showSettings,
     setShowSettings,
     handleSelectCity,
@@ -119,6 +125,12 @@ export default function HomeScreen() {
             selectedDate={selectedDate}
             setSelectedDate={setSelectedDate}
             language={language}
+            cityName={cityName}
+            savedCities={savedCities}
+            isCurrentCitySaved={isCurrentCitySaved}
+            onToggleSaveCity={toggleSaveCurrentCity}
+            onSelectSavedCity={handleSelectSavedCity}
+            onRemoveSavedCity={removeSavedCity}
           />
 
           <CurrentWeather />
