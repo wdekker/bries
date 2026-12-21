@@ -63,7 +63,14 @@ const translations = {
     selectDate: 'Select Date',
     historicalWeather: 'Historical Weather',
     returnToLive: 'Return to Live',
-    historicalTimeNote: '(Historical 12:00 PM)'
+    historicalTimeNote: '(Historical 12:00 PM)',
+    offlineBanner: 'You are offline. Showing cached data.',
+    offlineBannerTimed: 'You are offline. Showing cached data from %{time}.',
+    recently: 'recently',
+    hourAgo: '1 hour ago',
+    hoursAgo: '%{count} hours ago',
+    stormglassPlaceholder: 'Stormglass.io API Key',
+    getStormglassKey: 'Get a free API key at stormglass.io'
   },
   de: {
     clearSky: 'Klarer Himmel',
@@ -125,7 +132,14 @@ const translations = {
     selectDate: 'Datum auswählen',
     historicalWeather: 'Historisches Wetter',
     returnToLive: 'Zurück zum Live-Wetter',
-    historicalTimeNote: '(Historisch 12:00 Uhr)'
+    historicalTimeNote: '(Historisch 12:00 Uhr)',
+    offlineBanner: 'Du bist offline. Zwischengespeicherte Daten werden angezeigt.',
+    offlineBannerTimed: 'Du bist offline. Zwischengespeicherte Daten von %{time}.',
+    recently: 'gerade eben',
+    hourAgo: 'vor 1 Stunde',
+    hoursAgo: 'vor %{count} Stunden',
+    stormglassPlaceholder: 'Stormglass.io API-Schlüssel',
+    getStormglassKey: 'Kostenlosen API-Schlüssel bei stormglass.io holen'
   },
   fr: {
     clearSky: 'Ciel Dégagé',
@@ -187,7 +201,14 @@ const translations = {
     selectDate: 'Sélectionner une date',
     historicalWeather: 'Météo historique',
     returnToLive: 'Retour au direct',
-    historicalTimeNote: '(Historique 12h00)'
+    historicalTimeNote: '(Historique 12h00)',
+    offlineBanner: 'Vous êtes hors ligne. Affichage des données en cache.',
+    offlineBannerTimed: 'Vous êtes hors ligne. Données en cache d’il y a %{time}.',
+    recently: 'peu de temps',
+    hourAgo: '1 heure',
+    hoursAgo: '%{count} heures',
+    stormglassPlaceholder: 'Clé API Stormglass.io',
+    getStormglassKey: 'Obtenez une clé API gratuite sur stormglass.io'
   },
   nl: {
     clearSky: 'Heldere Lucht',
@@ -249,7 +270,14 @@ const translations = {
     selectDate: 'Datum selecteren',
     historicalWeather: 'Historisch Weer',
     returnToLive: 'Terug naar live',
-    historicalTimeNote: '(Historisch 12:00)'
+    historicalTimeNote: '(Historisch 12:00)',
+    offlineBanner: 'Je bent offline. Opgeslagen gegevens worden weergegeven.',
+    offlineBannerTimed: 'Je bent offline. Opgeslagen gegevens van %{time}.',
+    recently: 'zojuist',
+    hourAgo: '1 uur geleden',
+    hoursAgo: '%{count} uur geleden',
+    stormglassPlaceholder: 'Stormglass.io API-sleutel',
+    getStormglassKey: 'Haal een gratis API-sleutel op stormglass.io'
   }
 };
 

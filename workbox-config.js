@@ -1,8 +1,9 @@
 module.exports = {
   globDirectory: 'dist/',
   globPatterns: [
-    '**/*.{html,js,css,png,svg,jpg,gif,json,woff,woff2,eot,ico,webmanifest,map}'
+    '**/*.{html,js,css,png,svg,jpg,gif,json,woff,woff2,eot,ico,webmanifest}'
   ],
+  maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
   swDest: 'dist/sw.js',
   ignoreURLParametersMatching: [
     /^utm_/,
@@ -12,7 +13,7 @@ module.exports = {
   clientsClaim: true,
   runtimeCaching: [
     {
-      urlPattern: /^https:\/\/api\.open-meteo\.com\/.*/i,
+      urlPattern: /^https:\/\/(api|archive-api)\.open-meteo\.com\/.*/i,
       handler: 'NetworkFirst',
       options: {
         cacheName: 'weather-api-cache',

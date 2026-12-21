@@ -1,5 +1,5 @@
-import { getWeatherInfo, generateHourlyItems } from '../../utils/weather';
-import { Sun, CloudRain } from 'lucide-react-native';
+import { getWeatherInfo, generateHourlyItems, parseLocalDate } from '../../utils/weather';
+import { Sun, CloudRain, CloudDrizzle, CloudSnow } from 'lucide-react-native';
 
 const mockHourly = {
   time: Array.from({length: 24}, (_, i) => `2026-04-29T${i.toString().padStart(2, '0')}:00Z`),
@@ -24,6 +24,23 @@ describe('weather utils', () => {
     const info = getWeatherInfo(61);
     expect(info.label).toBe('Rain');
     expect(info.icon).toBe(CloudRain);
+  });
+
+  it('handles freezing drizzle, freezing rain, rain showers, and snow showers WMO codes', () => {
+    expect(getWeatherInfo(56).icon).toBe(CloudDrizzle);
+    expect(getWeatherInfo(66).icon).toBe(CloudRain);
+    expect(getWeatherInfo(80).icon).toBe(CloudRain);
+    expect(getWeatherInfo(82).icon).toBe(CloudRain);
+    expect(getWeatherInfo(85).icon).toBe(CloudSnow);
+    expect(getWeatherInfo(86).icon).toBe(CloudSnow);
+  });
+
+  it('parses YYYY-MM-DD dates as local midnight without UTC day shift', () => {
+    const d = parseLocalDate('2026-12-22');
+    expect(d.getFullYear()).toBe(2026);
+    expect(d.getMonth()).toBe(11);
+    expect(d.getDate()).toBe(22);
+    expect(d.getHours()).toBe(0);
   });
 
   it('injects sunrise and sunset events correctly', () => {

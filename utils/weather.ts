@@ -1,19 +1,30 @@
 import { Sun, Moon, Cloud, CloudSun, CloudMoon, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning } from 'lucide-react-native';
 import { i18n } from './i18n';
+import { WindSpeedUnit, TideData } from '../types/weather';
+
+/**
+ * Parses a YYYY-MM-DD date string as local midnight rather than UTC midnight,
+ * avoiding off-by-one-day shifts in negative UTC offsets.
+ */
+export function parseLocalDate(dateStr: string): Date {
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length === 3 && parts.every(n => !Number.isNaN(n))) {
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  return new Date(dateStr);
+}
 
 export const getWeatherInfo = (code: number, isDay: boolean = true) => {
   if (code === 0) return { icon: isDay ? Sun : Moon, label: i18n.t('clearSky') };
-  if (code === 1 || code === 2) return { icon: isDay ? CloudSun : CloudMoon, label: i18n.t('partlyCloudy') }; 
+  if (code === 1 || code === 2) return { icon: isDay ? CloudSun : CloudMoon, label: i18n.t('partlyCloudy') };
   if (code === 3) return { icon: Cloud, label: i18n.t('overcast') };
   if (code === 45 || code === 48) return { icon: CloudFog, label: i18n.t('fog') };
-  if (code >= 51 && code <= 55) return { icon: CloudDrizzle, label: i18n.t('drizzle') };
-  if (code >= 61 && code <= 65) return { icon: CloudRain, label: i18n.t('rain') };
-  if (code >= 71 && code <= 77) return { icon: CloudSnow, label: i18n.t('snow') };
+  if ((code >= 51 && code <= 55) || code === 56 || code === 57) return { icon: CloudDrizzle, label: i18n.t('drizzle') };
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { icon: CloudRain, label: i18n.t('rain') };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: CloudSnow, label: i18n.t('snow') };
   if (code >= 95 && code <= 99) return { icon: CloudLightning, label: i18n.t('thunderstorm') };
   return { icon: isDay ? Sun : Moon, label: i18n.t('clear') };
 };
-
-import { WindSpeedUnit } from '../types/weather';
 
 export function formatWindSpeed(speedKmh: number, unit: WindSpeedUnit): string {
   if (unit === 'Knots') {
@@ -61,19 +72,18 @@ export function getLunarPhase(date: Date): number {
   return phase;
 }
 
-import { TideData } from '../types/weather';
-
 export function generateHourlyItems(hourly: any, daily: any, startIndex: number, count: number, isToday: boolean, showSunEvents: boolean = true, tideData: TideData | null = null) {
   let items: any[] = [];
+  const locale = i18n.locale;
   
   for (let index = 0; index < count; index++) {
     const actualIndex = startIndex + index;
     if (actualIndex >= hourly.time.length) break;
     const date = new Date(hourly.time[actualIndex]);
     const isMidnight = date.getHours() === 0;
-    let timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    let timeStr = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
     if (isMidnight && index > 0) {
-      timeStr = date.toLocaleDateString(undefined, { weekday: 'short' });
+      timeStr = date.toLocaleDateString(locale, { weekday: 'short' });
     }
     const isDay = hourly.is_day ? hourly.is_day[actualIndex] === 1 : true;
     const info = getWeatherInfo(hourly.weathercode[actualIndex], isDay);
@@ -86,7 +96,7 @@ export function generateHourlyItems(hourly: any, daily: any, startIndex: number,
     items.push({
       type: 'hour',
       timestamp: date.getTime(),
-      timeStr: (isToday && index === 0) ? 'Now' : timeStr,
+      timeStr: (isToday && index === 0) ? i18n.t('now') : timeStr,
       temp: `${Math.round(hourly.temperature_2m[actualIndex])}°`,
       icon: info.icon,
       precip,
@@ -108,7 +118,7 @@ export function generateHourlyItems(hourly: any, daily: any, startIndex: number,
           items.push({
             type: 'sunrise',
             timestamp: t,
-            timeStr: new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+            timeStr: new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
           });
         }
       }
@@ -118,7 +128,7 @@ export function generateHourlyItems(hourly: any, daily: any, startIndex: number,
           items.push({
             type: 'sunset',
             timestamp: t,
-            timeStr: new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+            timeStr: new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
           });
         }
       }
@@ -136,7 +146,7 @@ export function generateHourlyItems(hourly: any, daily: any, startIndex: number,
           tideType: extreme.type,
           height: extreme.height,
           timestamp: t,
-          timeStr: new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+          timeStr: new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
         });
       }
     }

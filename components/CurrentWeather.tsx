@@ -15,6 +15,7 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
   const tideData = useWeatherStore(state => state.tideData);
   const windUnit = useWeatherStore(state => state.windUnit);
   const selectedDate = useWeatherStore(state => state.selectedDate);
+  const language = useWeatherStore(state => state.language);
 
   if (!weatherData) return null;
 
@@ -26,12 +27,15 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
   const subTextColor = isDark ? '#cbd5e1' : '#e0f2fe';
   const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255, 0.2)';
 
+  const displayDate = selectedDate || new Date();
+  const locale = language || i18n.locale;
+
   let localTimeStr = null;
   if (weatherData.timezone) {
     try {
       const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (weatherData.timezone !== deviceTz) {
-        localTimeStr = new Date().toLocaleTimeString(undefined, { 
+        localTimeStr = new Date().toLocaleTimeString(locale, { 
           timeZone: weatherData.timezone, 
           hour: '2-digit', 
           minute: '2-digit' 
@@ -40,7 +44,7 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
     } catch {}
   }
 
-  const phase = getLunarPhase(new Date());
+  const phase = getLunarPhase(displayDate);
   const moonPhaseStr = getMoonPhaseInfo(phase);
 
   // Find today's tides
@@ -56,8 +60,7 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
       return t >= today.getTime() && t < tomorrow.getTime();
     });
   }
-  const displayDate = selectedDate || new Date();
-  const weekday = displayDate.toLocaleDateString(i18n.locale, { weekday: 'long' });
+  const weekday = displayDate.toLocaleDateString(locale, { weekday: 'long' });
   const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
   
   return (
@@ -128,7 +131,7 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
             {todaysTides.slice(0, 4).map((tide, idx) => (
               <View key={`tide-${idx}`} style={{ width: '48%', marginBottom: 8, flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={{ color: subTextColor, fontSize: 14, width: 45 }}>
-                  {new Date(tide.time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(tide.time).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                 </Text>
                 <Text style={{ color: textColor, fontSize: 14, fontWeight: '500', marginLeft: 8 }}>
                   {tide.type === 'high' ? i18n.t('highTide') : i18n.t('lowTide')}
@@ -141,7 +144,7 @@ export const CurrentWeather = React.memo(function CurrentWeather() {
           </View>
           
           <Text style={{ color: subTextColor, fontSize: 11, marginTop: 8, textAlign: 'center', opacity: 0.7 }}>
-            {i18n.t('station')}: {tideData.meta.station.name} ({tideData.meta.station.distance}km) • {i18n.t('retrieved')}: {new Date(tideData.retrievedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+            {i18n.t('station')}: {tideData.meta.station.name} ({tideData.meta.station.distance}km) • {i18n.t('retrieved')}: {new Date(tideData.retrievedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
           </Text>
         </View>
       )}

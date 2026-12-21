@@ -205,7 +205,7 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
               <View style={{ marginTop: 8, marginBottom: 8, paddingLeft: 28 }}>
                 <TextInput
                   style={[styles.apiKeyInput, { color: isDark ? '#ffffff' : '#000000', borderColor: isDark ? '#475569' : '#cbd5e1', backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#f8fafc' }]}
-                  placeholder="Stormglass.io API Key"
+                  placeholder={i18n.t('stormglassPlaceholder', { locale: language })}
                   placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
                   value={stormglassApiKey}
                   onChangeText={onChangeApiKey}
@@ -213,7 +213,7 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
                   autoCorrect={false}
                 />
                 <TouchableOpacity onPress={() => Linking.openURL('https://stormglass.io/')}>
-                  <Text style={{ color: '#38bdf8', fontSize: 12, marginTop: 4 }}>Get a free API key at stormglass.io</Text>
+                  <Text style={{ color: '#38bdf8', fontSize: 12, marginTop: 4 }}>{i18n.t('getStormglassKey', { locale: language })}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -229,7 +229,7 @@ export const SettingsModal = React.memo(function SettingsModal({ visible, onClos
               <Text style={styles.linkText}>{i18n.t('viewSource', { locale: language })}</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity onPress={() => Linking.openURL('http://dekker.dev/contact')} style={styles.linkButton}>
+            <TouchableOpacity onPress={() => Linking.openURL('https://dekker.dev/contact')} style={styles.linkButton}>
               <Text style={styles.linkText}>{i18n.t('contactDeveloper', { locale: language })}</Text>
             </TouchableOpacity>
           </View>

@@ -1,28 +1,32 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
+import { i18n } from '../utils/i18n';
+import { useWeatherStore } from '../store/weatherStore';
 
 interface OfflineBannerProps {
   lastFetchedTime: Date | null;
 }
 
 export function OfflineBanner({ lastFetchedTime }: OfflineBannerProps) {
-  let timeStr = '';
+  const language = useWeatherStore(state => state.language);
+  const locale = language || i18n.locale;
+
+  let message = i18n.t('offlineBanner', { locale });
   if (lastFetchedTime) {
     const diffHours = Math.round((Date.now() - lastFetchedTime.getTime()) / (1000 * 60 * 60));
-    if (diffHours === 0) {
-      timeStr = 'recently';
-    } else {
-      timeStr = `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    }
+    const timeStr = diffHours === 0
+      ? i18n.t('recently', { locale })
+      : diffHours === 1
+        ? i18n.t('hourAgo', { locale })
+        : i18n.t('hoursAgo', { count: diffHours, locale });
+    message = i18n.t('offlineBannerTimed', { time: timeStr, locale });
   }
 
   return (
     <View style={styles.container}>
       <WifiOff size={16} color="#fff" style={styles.icon} />
-      <Text style={styles.text}>
-        You are offline. Showing cached data {timeStr ? `from ${timeStr}` : ''}.
-      </Text>
+      <Text style={styles.text}>{message}</Text>
     </View>
   );
 }

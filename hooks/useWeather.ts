@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { Platform, AppState, AppStateStatus } from 'react-native';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { WeatherData, LocationState, TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
-import { i18n, initI18n, setLanguage, LANGUAGE_KEY } from '../utils/i18n';
+import { TemperatureUnit, WindSpeedUnit, TideData } from '../types/weather';
+import { i18n, initI18n, setLanguage } from '../utils/i18n';
+import { useWeatherStore } from '../store/weatherStore';
 
 const CACHE_KEY = '@weather_cache';
 const UNIT_KEY = '@weather_unit';
@@ -22,70 +23,73 @@ const getAccurateLocation = async (): Promise<Location.LocationObject> => {
   ];
 
   for (const step of steps) {
+    let timerId: ReturnType<typeof setTimeout> | undefined;
     try {
       const locationPromise = Location.getCurrentPositionAsync({ accuracy: step.accuracy });
-      const timeoutPromise = new Promise<never>((_, reject) => 
-        setTimeout(() => reject(new Error('Location timeout')), step.timeout)
-      );
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timerId = setTimeout(() => reject(new Error('Location timeout')), step.timeout);
+      });
       return await Promise.race([locationPromise, timeoutPromise]) as Location.LocationObject;
     } catch (error) {
       if (step === steps[steps.length - 1]) {
         throw error;
       }
+    } finally {
+      if (timerId !== undefined) clearTimeout(timerId);
     }
   }
   throw new Error('Failed to get location');
 };
 
-import { useWeatherStore } from '../store/weatherStore';
-
 export function useWeather() {
-  const store = useWeatherStore();
-  
-  const weatherData = store.weatherData;
-  const setWeatherData = store.setWeatherData;
-  const loading = store.loading;
-  const setLoading = store.setLoading;
-  const error = store.error;
-  const setError = store.setError;
-  const isOffline = store.isOffline;
-  const setIsOffline = store.setIsOffline;
-  const refreshing = store.refreshing;
-  const setRefreshing = store.setRefreshing;
-  const cityName = store.cityName;
-  const setCityName = store.setCityName;
-  const lastFetchedTime = store.lastFetchedTime;
-  const setLastFetchedTime = store.setLastFetchedTime;
-  const locationState = store.locationState;
-  const setLocationState = store.setLocationState;
-  const language = store.language;
-  const setLanguageState = store.setLanguage;
-  const selectedDate = store.selectedDate;
-  const setSelectedDate = store.setSelectedDate;
-  
-  const isSearchExpanded = store.isSearchExpanded;
-  const setIsSearchExpanded = store.setIsSearchExpanded;
-  const searchQuery = store.searchQuery;
-  const setSearchQuery = store.setSearchQuery;
-  const searchResults = store.searchResults;
-  const setSearchResults = store.setSearchResults;
+  const weatherData = useWeatherStore(state => state.weatherData);
+  const loading = useWeatherStore(state => state.loading);
+  const error = useWeatherStore(state => state.error);
+  const isOffline = useWeatherStore(state => state.isOffline);
+  const refreshing = useWeatherStore(state => state.refreshing);
+  const cityName = useWeatherStore(state => state.cityName);
+  const lastFetchedTime = useWeatherStore(state => state.lastFetchedTime);
+  const locationState = useWeatherStore(state => state.locationState);
+  const language = useWeatherStore(state => state.language);
+  const selectedDate = useWeatherStore(state => state.selectedDate);
 
-  const unit = store.unit;
-  const setUnit = store.setUnit;
-  const windUnit = store.windUnit;
-  const setWindUnit = store.setWindUnit;
-  const showSunEvents = store.showSunEvents;
-  const setShowSunEvents = store.setShowSunEvents;
-  const showMoonPhase = store.showMoonPhase;
-  const setShowMoonPhase = store.setShowMoonPhase;
-  const showTides = store.showTides;
-  const setShowTides = store.setShowTides;
-  const stormglassApiKey = store.stormglassApiKey;
-  const setStormglassApiKey = store.setStormglassApiKey;
-  const tideData = store.tideData;
-  const setTideData = store.setTideData;
-  const showSettings = store.showSettings;
-  const setShowSettings = store.setShowSettings;
+  const isSearchExpanded = useWeatherStore(state => state.isSearchExpanded);
+  const searchQuery = useWeatherStore(state => state.searchQuery);
+  const searchResults = useWeatherStore(state => state.searchResults);
+
+  const unit = useWeatherStore(state => state.unit);
+  const windUnit = useWeatherStore(state => state.windUnit);
+  const showSunEvents = useWeatherStore(state => state.showSunEvents);
+  const showMoonPhase = useWeatherStore(state => state.showMoonPhase);
+  const showTides = useWeatherStore(state => state.showTides);
+  const stormglassApiKey = useWeatherStore(state => state.stormglassApiKey);
+  const tideData = useWeatherStore(state => state.tideData);
+  const showSettings = useWeatherStore(state => state.showSettings);
+
+  const setWeatherData = useWeatherStore(state => state.setWeatherData);
+  const setLoading = useWeatherStore(state => state.setLoading);
+  const setError = useWeatherStore(state => state.setError);
+  const setIsOffline = useWeatherStore(state => state.setIsOffline);
+  const setRefreshing = useWeatherStore(state => state.setRefreshing);
+  const setCityName = useWeatherStore(state => state.setCityName);
+  const setLastFetchedTime = useWeatherStore(state => state.setLastFetchedTime);
+  const setLocationState = useWeatherStore(state => state.setLocationState);
+  const setLanguageState = useWeatherStore(state => state.setLanguage);
+  const setSelectedDate = useWeatherStore(state => state.setSelectedDate);
+  const setIsSearchExpanded = useWeatherStore(state => state.setIsSearchExpanded);
+  const setSearchQuery = useWeatherStore(state => state.setSearchQuery);
+  const setSearchResults = useWeatherStore(state => state.setSearchResults);
+  const setUnit = useWeatherStore(state => state.setUnit);
+  const setWindUnit = useWeatherStore(state => state.setWindUnit);
+  const setShowSunEvents = useWeatherStore(state => state.setShowSunEvents);
+  const setShowMoonPhase = useWeatherStore(state => state.setShowMoonPhase);
+  const setShowTides = useWeatherStore(state => state.setShowTides);
+  const setStormglassApiKey = useWeatherStore(state => state.setStormglassApiKey);
+  const setTideData = useWeatherStore(state => state.setTideData);
+  const setShowSettings = useWeatherStore(state => state.setShowSettings);
+
+  const requestSeqRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (searchQuery.trim().length > 1) {
@@ -105,12 +109,20 @@ export function useWeather() {
     }
   }, [searchQuery]);
 
-  const fetchWeather = async (lat: number, lon: number, city: string, overrideUnit?: TemperatureUnit, targetDate?: Date | null) => {
+  const fetchWeather = useCallback(async (lat: number, lon: number, city: string, overrideUnit?: TemperatureUnit, targetDate?: Date | null) => {
+    const seq = ++requestSeqRef.current;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    abortControllerRef.current = controller;
+
     try {
+      const currentState = useWeatherStore.getState();
       setError(null);
-      const activeUnit = overrideUnit || unit;
+      const activeUnit = overrideUnit || currentState.unit;
       const unitParam = activeUnit === 'F' ? '&temperature_unit=fahrenheit' : '';
-      const activeDate = targetDate !== undefined ? targetDate : selectedDate;
+      const activeDate = targetDate !== undefined ? targetDate : currentState.selectedDate;
       
       const now = new Date();
       // Consider historical if the date is more than 5 days in the past (Open-Meteo forecast handles up to ~5 days past, archive handles further back)
@@ -128,9 +140,11 @@ export function useWeather() {
         url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,weathercode,precipitation_probability,windspeed_10m,relativehumidity_2m,uv_index,apparent_temperature,is_day&timezone=auto&forecast_days=14${unitParam}`;
       }
       
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', signal: controller?.signal });
+      if (seq !== requestSeqRef.current) return;
       if (!res.ok) throw new Error('Network response was not ok');
       const data = await res.json();
+      if (seq !== requestSeqRef.current) return;
       
       if (isHistorical && activeDate) {
         const startStr = activeDate.toISOString().split('T')[0];
@@ -161,9 +175,9 @@ export function useWeather() {
 
       try {
         const savedShowTidesStr = await AsyncStorage.getItem(SHOW_TIDES_KEY);
-        const shouldShowTides = savedShowTidesStr !== null ? JSON.parse(savedShowTidesStr) : showTides;
+        const shouldShowTides = savedShowTidesStr !== null ? JSON.parse(savedShowTidesStr) : useWeatherStore.getState().showTides;
         const savedApiKey = await AsyncStorage.getItem(TIDES_API_KEY);
-        const apiKey = savedApiKey !== null ? savedApiKey : stormglassApiKey;
+        const apiKey = savedApiKey !== null ? savedApiKey : useWeatherStore.getState().stormglassApiKey;
 
         if (shouldShowTides && apiKey) {
           const tideCacheStr = await AsyncStorage.getItem(TIDES_CACHE_KEY);
@@ -172,7 +186,7 @@ export function useWeather() {
 
           const nowMs = Date.now();
           if (tideCache && (nowMs - tideCache.retrievedAt < 24 * 60 * 60 * 1000) && Math.abs(tideCache.lat - lat) < 0.1 && Math.abs(tideCache.lon - lon) < 0.1) {
-            setTideData(tideCache.data);
+            if (seq === requestSeqRef.current) setTideData(tideCache.data);
           } else {
              const start = new Date();
              start.setHours(0, 0, 0, 0);
@@ -183,8 +197,10 @@ export function useWeather() {
              const endStr = end.toISOString();
 
              const tideRes = await fetch(`https://api.stormglass.io/v2/tide/extremes/point?lat=${lat}&lng=${lon}&start=${startStr}&end=${endStr}`, {
-               headers: { 'Authorization': apiKey }
+               headers: { 'Authorization': apiKey },
+               signal: controller?.signal
              });
+             if (seq !== requestSeqRef.current) return;
              if (tideRes.ok) {
                const tData = await tideRes.json();
                const formattedTideData: TideData = {
@@ -192,7 +208,7 @@ export function useWeather() {
                  meta: tData.meta,
                  retrievedAt: nowMs
                };
-               setTideData(formattedTideData);
+               if (seq === requestSeqRef.current) setTideData(formattedTideData);
                await AsyncStorage.setItem(TIDES_CACHE_KEY, JSON.stringify({
                  data: formattedTideData,
                  lat,
@@ -200,45 +216,55 @@ export function useWeather() {
                  retrievedAt: nowMs
                }));
              } else {
-               if (tideCache) setTideData(tideCache.data);
+               if (tideCache && seq === requestSeqRef.current) setTideData(tideCache.data);
              }
           }
         } else {
-          setTideData(null);
+          if (seq === requestSeqRef.current) setTideData(null);
         }
       } catch (err) {
-        console.log('Failed to fetch or load tide data', err);
+        if ((err as any)?.name !== 'AbortError') {
+          console.log('Failed to fetch or load tide data', err);
+        }
       }
 
-      try {
-        await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({
-          data, city, lat, lon, time: now.toISOString()
-        }));
-      } catch (e) {
-        console.log('Failed to save cache', e);
+      if (!isHistorical) {
+        try {
+          await AsyncStorage.setItem(CACHE_KEY, JSON.stringify({
+            data, city, lat, lon, unit: activeUnit, time: now.toISOString()
+          }));
+        } catch (e) {
+          console.log('Failed to save cache', e);
+        }
       }
     } catch (err: any) {
+      if (err?.name === 'AbortError' || seq !== requestSeqRef.current) return;
       console.error('Error fetching weather:', err);
       // Fallback logic
       try {
         const cachedStr = await AsyncStorage.getItem(CACHE_KEY);
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
-          setWeatherData(cached.data);
-          setCityName(cached.city);
-          setLocationState({ lat: cached.lat, lon: cached.lon, city: cached.city, isAutoLocation: false });
-          setLastFetchedTime(new Date(cached.time));
-          setIsOffline(true);
-          setError(null);
+          const activeUnit = overrideUnit || useWeatherStore.getState().unit;
+          if (!cached.unit || cached.unit === activeUnit) {
+            setWeatherData(cached.data);
+            setCityName(cached.city);
+            setLocationState({ lat: cached.lat, lon: cached.lon, city: cached.city, isAutoLocation: false });
+            setLastFetchedTime(new Date(cached.time));
+            setIsOffline(true);
+            setError(null);
+          } else {
+            setError('Unable to fetch weather data. Please check your connection.');
+          }
         } else {
           setError('Unable to fetch weather data. Please check your connection.');
         }
-      } catch (cacheErr) {
+      } catch {
         setError('Unable to fetch weather data. Please check your connection.');
       }
       setLoading(false); 
     }
-  };
+  }, [setCityName, setError, setIsOffline, setLastFetchedTime, setLoading, setLocationState, setTideData, setWeatherData]);
 
   const handleSelectCity = async (city: any) => {
     setIsSearchExpanded(false);
@@ -352,8 +378,6 @@ export function useWeather() {
   };
 
   useEffect(() => {
-    let intervalId: ReturnType<typeof setInterval>;
-
     const initData = async () => {
       await initI18n();
       setLanguageState(i18n.locale);
@@ -400,11 +424,13 @@ export function useWeather() {
         const cachedStr = await AsyncStorage.getItem(CACHE_KEY);
         if (cachedStr) {
           const cached = JSON.parse(cachedStr);
-          setWeatherData(cached.data);
-          setCityName(cached.city);
-          setLocationState({ lat: cached.lat, lon: cached.lon, city: cached.city, isAutoLocation: false });
-          setLastFetchedTime(new Date(cached.time));
-          setLoading(false); 
+          if (!cached.unit || cached.unit === loadedUnit) {
+            setWeatherData(cached.data);
+            setCityName(cached.city);
+            setLocationState({ lat: cached.lat, lon: cached.lon, city: cached.city, isAutoLocation: false });
+            setLastFetchedTime(new Date(cached.time));
+            setLoading(false);
+          }
         }
       } catch (e) {
         console.log('Failed to read cache', e);
@@ -459,7 +485,7 @@ export function useWeather() {
   }, []);
 
   useEffect(() => {
-    if (!locationState) return;
+    if (!locationState || selectedDate) return;
     
     const intervalId = setInterval(() => {
       fetchWeather(locationState.lat, locationState.lon, locationState.city);
@@ -467,6 +493,7 @@ export function useWeather() {
     
     const handleAppStateChange = async (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
+        if (useWeatherStore.getState().selectedDate) return;
         if (locationState.isAutoLocation) {
           try {
             let { status } = await Location.requestForegroundPermissionsAsync();
@@ -478,7 +505,7 @@ export function useWeather() {
             } else {
               fetchWeather(locationState.lat, locationState.lon, locationState.city);
             }
-          } catch(e) {
+          } catch {
             fetchWeather(locationState.lat, locationState.lon, locationState.city);
           }
         } else {
@@ -493,7 +520,7 @@ export function useWeather() {
       clearInterval(intervalId);
       subscription.remove();
     };
-  }, [locationState, unit]);
+  }, [locationState, unit, selectedDate, fetchWeather]);
 
   return {
     weatherData,

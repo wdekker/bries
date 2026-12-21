@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
 import { Moon } from 'lucide-react-native';
-import { getWeatherInfo, generateHourlyItems, getMoonPhaseInfo, getLunarPhase } from '../utils/weather';
+import { getWeatherInfo, generateHourlyItems, getMoonPhaseInfo, getLunarPhase, parseLocalDate } from '../utils/weather';
 import { HourlyScrollList } from './HourlyForecast';
 import { useWeatherStore } from '../store/weatherStore';
 import { i18n } from '../utils/i18n';
@@ -12,12 +12,14 @@ export const DailyForecast = React.memo(function DailyForecast() {
   const showSunEvents = useWeatherStore(state => state.showSunEvents);
   const showMoonPhase = useWeatherStore(state => state.showMoonPhase);
   const tideData = useWeatherStore(state => state.tideData);
+  const language = useWeatherStore(state => state.language);
   const [expandedDayIndex, setExpandedDayIndex] = useState<number | null>(null);
 
   if (!weatherData) return null;
 
   const daily = weatherData.daily;
   const hourly = weatherData.hourly;
+  const locale = language || i18n.locale;
 
   const textColor = isDark ? '#f8fafc' : '#ffffff';
   const subTextColor = isDark ? '#cbd5e1' : '#e0f2fe';
@@ -25,9 +27,9 @@ export const DailyForecast = React.memo(function DailyForecast() {
 
   const forecast = daily.time.slice(1).map((time: string, i: number) => {
     const index = i + 1; // Real index in the daily arrays
-    const date = new Date(time);
-    const dayStr = date.toLocaleDateString(undefined, { weekday: 'short' });
-    const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const date = parseLocalDate(time);
+    const dayStr = date.toLocaleDateString(locale, { weekday: 'short' });
+    const dateStr = date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
     const info = getWeatherInfo(daily.weathercode[index]);
     const maxTemp = Math.round(daily.temperature_2m_max[index]);
     const minTemp = Math.round(daily.temperature_2m_min[index]);
