@@ -35,6 +35,14 @@ updates:
       # RNTL v14 has breaking async render API & requires test-renderer
       - dependency-name: "@testing-library/react-native"
         update-types: ["version-update:semver-major"]
+      # eslint-config-expo@55 plugins (eslint-plugin-react, import) do not support ESLint 10
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # Jest 30 breaks @react-native/jest-preset / jest-expo@55
+      - dependency-name: "jest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/jest"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
