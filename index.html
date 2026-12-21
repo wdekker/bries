@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Bries - Weather Forecast</title>
+    <meta
+      name="description"
+      content="A fast, privacy-first, ad-free, open-source weather PWA powered by Open-Meteo."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:title" content="Bries - Weather Forecast" />
+    <meta property="og:description" content="A fast, privacy-first weather PWA." />
+    <meta property="og:url" content="https://bries.dekker.dev" />
+    <meta property="og:type" content="website" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+    <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
+    <link rel="preconnect" href="https://api.bigdatacloud.net" crossorigin />
+    <script
+      data-goatcounter="https://dekker-dev.goatcounter.com/count"
+      data-goatcounter-settings='{"path":"/bries"}'
+      async
+      src="//gc.zgo.at/count.js"
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
