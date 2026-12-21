@@ -1,6 +1,6 @@
 import React from 'react';
-import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 
 function BrokenComponent(): React.ReactNode {
@@ -10,29 +10,29 @@ function BrokenComponent(): React.ReactNode {
 describe('ErrorBoundary', () => {
   const originalConsoleError = console.error;
   beforeEach(() => {
-    console.error = jest.fn();
+    console.error = vi.fn();
   });
   afterEach(() => {
     console.error = originalConsoleError;
   });
 
   it('renders children normally when no error occurs', () => {
-    const { getByText } = render(
+    render(
       <ErrorBoundary>
-        <Text>Healthy UI</Text>
+        <div>Healthy UI</div>
       </ErrorBoundary>
     );
-    expect(getByText('Healthy UI')).toBeTruthy();
+    expect(screen.getByText('Healthy UI')).toBeInTheDocument();
   });
 
   it('renders fallback UI when a child throws', () => {
-    const { getByText } = render(
+    render(
       <ErrorBoundary>
         <BrokenComponent />
       </ErrorBoundary>
     );
-    expect(getByText('Something went wrong')).toBeTruthy();
-    expect(getByText('Test render crash')).toBeTruthy();
-    expect(getByText('Reload')).toBeTruthy();
+    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByText('Test render crash')).toBeInTheDocument();
+    expect(screen.getByText('Reload')).toBeInTheDocument();
   });
 });

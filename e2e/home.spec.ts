@@ -97,10 +97,16 @@ test.describe('Bries Weather App', () => {
 
     const settingsButton = page.getByTestId('settings-button');
     await expect(settingsButton).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('air-quality-card')).toBeVisible();
     expect(pageErrors).toEqual([]);
 
+    // Pin current city and verify quick-switch chip appears
+    await page.getByTestId('save-city-button').click();
+    await expect(page.getByTestId('remove-saved-city-London')).toBeVisible();
+
+    // Open native <dialog> Settings modal
     await settingsButton.click();
-    await expect(page.locator('text=Settings').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 });

@@ -1,16 +1,25 @@
-import { getWeatherInfo, generateHourlyItems, parseLocalDate, formatWindDirection, formatWindSpeed, getWeatherGradient } from '../../utils/weather';
-import { Sun, CloudRain, CloudDrizzle, CloudSnow } from 'lucide-react-native';
+import { describe, it, expect } from 'vitest';
+import {
+  getWeatherInfo,
+  generateHourlyItems,
+  parseLocalDate,
+  formatWindDirection,
+  formatWindSpeed,
+  getWeatherGradient,
+} from '../../utils/weather';
+import { Sun, CloudRain, CloudDrizzle, CloudSnow } from 'lucide-react';
+import type { TideData } from '../../types/weather';
 
 const mockHourly = {
-  time: Array.from({length: 24}, (_, i) => `2026-04-29T${i.toString().padStart(2, '0')}:00Z`),
+  time: Array.from({ length: 24 }, (_, i) => `2026-04-29T${i.toString().padStart(2, '0')}:00Z`),
   temperature_2m: Array(24).fill(10),
-  weathercode: Array(24).fill(0)
+  weathercode: Array(24).fill(0),
 };
 
 const mockDaily = {
   time: ['2026-04-29'],
   sunrise: ['2026-04-29T06:00'],
-  sunset: ['2026-04-29T20:00']
+  sunset: ['2026-04-29T20:00'],
 };
 
 describe('weather utils', () => {
@@ -69,25 +78,23 @@ describe('weather utils', () => {
 
   it('injects sunrise and sunset events correctly', () => {
     const items = generateHourlyItems(mockHourly, mockDaily, 0, 24, true);
-    const sunEvents = items.filter(i => i.type === 'sunrise' || i.type === 'sunset');
+    const sunEvents = items.filter((i) => i.type === 'sunrise' || i.type === 'sunset');
     expect(sunEvents.length).toBeGreaterThan(0);
     expect(sunEvents[0].type).toBe('sunrise');
   });
 
   it('injects tide events correctly', () => {
-    const mockTideData = {
-      extremes: [
-        { type: 'high', height: 1.5, time: '2026-04-29T10:00:00Z' }
-      ],
+    const mockTideData: TideData = {
+      extremes: [{ type: 'high', height: 1.5, time: '2026-04-29T10:00:00Z' }],
       meta: { station: { name: 'Test', distance: 1 } },
-      retrievedAt: Date.now()
+      retrievedAt: Date.now(),
     };
-    
-    const items = generateHourlyItems(mockHourly, mockDaily, 0, 24, true, false, mockTideData as any);
-    const tideEvents = items.filter(i => i.type === 'tide');
-    
+
+    const items = generateHourlyItems(mockHourly, mockDaily, 0, 24, true, false, mockTideData);
+    const tideEvents = items.filter((i) => i.type === 'tide');
+
     expect(tideEvents.length).toBe(1);
-    expect(tideEvents[0].tideType).toBe('high');
-    expect(tideEvents[0].height).toBe(1.5);
+    expect(tideEvents[0].type === 'tide' && tideEvents[0].tideType).toBe('high');
+    expect(tideEvents[0].type === 'tide' && tideEvents[0].height).toBe(1.5);
   });
 });
