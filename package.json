@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "i18n-js": "^4.5.4",
-    "lucide-react": "^1.0.0",
+    "lucide-react": "^1.95.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "^5.1.0"
