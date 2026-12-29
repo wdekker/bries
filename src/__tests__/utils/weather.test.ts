@@ -97,4 +97,20 @@ describe('weather utils', () => {
     expect(tideEvents[0].type === 'tide' && tideEvents[0].tideType).toBe('high');
     expect(tideEvents[0].type === 'tide' && tideEvents[0].height).toBe(1.5);
   });
+
+  it('populates windDirection from hourly.winddirection_10m and leaves it undefined when omitted', () => {
+    const withWindDir = generateHourlyItems(
+      { ...mockHourly, winddirection_10m: Array(24).fill(225) },
+      mockDaily,
+      0,
+      2,
+      true
+    );
+    const hourWithDir = withWindDir.find((i) => i.type === 'hour');
+    expect(hourWithDir?.type === 'hour' && hourWithDir.windDirection).toBe(225);
+
+    const withoutWindDir = generateHourlyItems(mockHourly, mockDaily, 0, 2, true);
+    const hourWithoutDir = withoutWindDir.find((i) => i.type === 'hour');
+    expect(hourWithoutDir?.type === 'hour' && hourWithoutDir.windDirection).toBeUndefined();
+  });
 });

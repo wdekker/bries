@@ -28,6 +28,7 @@ function buildMockForecast() {
     current_weather: {
       temperature: 18,
       windspeed: 12,
+      winddirection: 225,
       weathercode: 1,
       is_day: 1,
       time: hourlyTimes[0],
@@ -38,6 +39,7 @@ function buildMockForecast() {
       weathercode: hourlyTimes.map(() => 1),
       precipitation_probability: hourlyTimes.map(() => 10),
       windspeed_10m: hourlyTimes.map(() => 12),
+      winddirection_10m: hourlyTimes.map(() => 225),
       relativehumidity_2m: hourlyTimes.map(() => 60),
       uv_index: hourlyTimes.map(() => 3),
       apparent_temperature: hourlyTimes.map((_, i) => 14 + (i % 6)),

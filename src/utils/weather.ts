@@ -133,6 +133,7 @@ export type HourlyTimelineItem =
       icon: LucideIcon;
       precip: number;
       wind: number;
+      windDirection?: number;
       humidity: number;
       uv: number;
       feelsLike: string;
@@ -177,6 +178,7 @@ export function generateHourlyItems(
     const info = getWeatherInfo(hourly.weathercode?.[actualIndex] ?? 0, isDay, locale);
     const precip = hourly.precipitation_probability ? hourly.precipitation_probability[actualIndex] : 0;
     const wind = hourly.windspeed_10m ? hourly.windspeed_10m[actualIndex] : 0;
+    const windDirection = hourly.winddirection_10m?.[actualIndex];
     const humidity = hourly.relativehumidity_2m ? hourly.relativehumidity_2m[actualIndex] : 0;
     const uv = hourly.uv_index ? hourly.uv_index[actualIndex] : 0;
     const feelsLike = hourly.apparent_temperature ? hourly.apparent_temperature[actualIndex] : 0;
@@ -189,6 +191,7 @@ export function generateHourlyItems(
       icon: info.icon,
       precip,
       wind,
+      windDirection,
       humidity,
       uv,
       feelsLike: `${Math.round(feelsLike)}°`,

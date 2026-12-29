@@ -13,7 +13,12 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
-import { formatWindSpeed, generateHourlyItems, type HourlyTimelineItem } from '../utils/weather';
+import {
+  formatWindDirection,
+  formatWindSpeed,
+  generateHourlyItems,
+  type HourlyTimelineItem,
+} from '../utils/weather';
 import { useWeatherStore } from '../store/weatherStore';
 import { i18n } from '../utils/i18n';
 
@@ -44,6 +49,7 @@ export function HourlyScrollList({ items }: { items: HourlyTimelineItem[] }) {
           {items.map((item, index) => {
             if (item.type === 'hour') {
               const Icon = item.icon;
+              const windDir = formatWindDirection(item.windDirection);
               return (
                 <div key={`hour-${index}`} className="hourly-card">
                   <span className="hourly-time">{item.timeStr}</span>
@@ -58,7 +64,10 @@ export function HourlyScrollList({ items }: { items: HourlyTimelineItem[] }) {
                       </div>
                       <div className="hourly-detail-row">
                         <Wind size={12} aria-hidden="true" />
-                        <span>{formatWindSpeed(item.wind, windUnit)}</span>
+                        <span>
+                          {formatWindSpeed(item.wind, windUnit)}
+                          {windDir ? ` ${windDir}` : ''}
+                        </span>
                       </div>
                       <div className="hourly-detail-row">
                         <Droplets size={12} aria-hidden="true" />
